@@ -30,8 +30,8 @@ git switch feature/patient-queue
 make check-contracts check-queue
 ```
 
-Own `include/file_patients.h`, `src/file_patients.c` and
-`tests/test_file_patients.c`. Write the test entry point and queue operations.
+Own `include/Mohamed_file_patients.h`, `src/Mohamed_file_patients.c` and
+`tests/Mohamed_test_file_patients.c`. Write the test entry point and queue operations.
 Run `make test-queue` to build and execute the queue tests.
 
 ### Nassime — doctor assignment
@@ -41,8 +41,8 @@ git switch feature/doctor-assignment
 make check-contracts check-doctors
 ```
 
-Own `include/medecins.h`, `src/medecins.c`, `tests/test_medecins.c`,
-`tests/stubs/file_queue_stub.c` and `tests/stubs/queue_fixture.h`.
+Own `include/Nassime_medecins.h`, `src/Nassime_medecins.c`, `tests/Nassime_test_medecins.c`,
+`tests/stubs/Nassime_file_queue_stub.c` and `tests/stubs/Nassime_queue_fixture.h`.
 Write the test entry point and doctor operations. Run `make test-doctors-stub`
 to build and execute tests with the supplied dequeue fixture. Reset it
 between cases. Its head stays null even when patients remain.
@@ -54,8 +54,8 @@ git switch feature/console-app
 make check-contracts check-console
 ```
 
-Own `src/main.c`, `src/saisie.c`, `include/saisie.h`,
-`tests/stubs/app_stubs.c`, `tests/test_integration.txt`, `Makefile` and
+Own `src/Marwa_main.c`, `src/Marwa_saisie.c`, `include/Marwa_saisie.h`,
+`tests/stubs/Marwa_app_stubs.c`, `tests/Marwa_test_integration.txt`, `Makefile` and
 `README.md`. Write the console and input helpers. Run `make app-stub`
 then `./build/hospital-stub`. Check invalid input and the printed stub calls.
 The stubs simulate calls without maintaining a real waiting list.
@@ -96,4 +96,4 @@ the owner, rerun checks and push the updated feature branch for review.
    with the real queue during integration. Retain the isolated fixture.
 4. Merge Marwa’s console. Run `make app` to link production sources only.
 5. Together rerun both unit targets, run `./build/hospital` and follow
-   `tests/test_integration.txt` and README section 8.
+   `tests/Marwa_test_integration.txt` and README section 8.

@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include "file_patients.h"
-#include "medecins.h"
+#include "Mohamed_file_patients.h"
+#include "Nassime_medecins.h"
 
 /* TEST ONLY: deliberately fake behavior to exercise menu wiring.
  * No real patient queue or doctor assignment is implemented. */

@@ -163,51 +163,37 @@ EmergencyManagement/
 |
 |-- include/
 |   |-- hospital_types.h
-|   |-- file_patients.h
-|   |-- medecins.h
-|   `-- saisie.h
+|   |-- Mohamed_file_patients.h
+|   |-- Nassime_medecins.h
+|   `-- Marwa_saisie.h
 |
 |-- src/
-|   |-- main.c
-|   |-- file_patients.c
-|   |-- medecins.c
-|   `-- saisie.c
+|   |-- Marwa_main.c
+|   |-- Mohamed_file_patients.c
+|   |-- Nassime_medecins.c
+|   `-- Marwa_saisie.c
 |
 |-- tests/
 |   |-- check_contracts.c
-|   |-- test_file_patients.c
-|   |-- test_medecins.c
-|   |-- test_integration.txt
+|   |-- Mohamed_test_file_patients.c
+|   |-- Nassime_test_medecins.c
+|   |-- Marwa_test_integration.txt
 |   `-- stubs/
 |
 |-- Makefile
 `-- README.md
 ```
 
-  -----------------------------------------------------------------------
-  File/module             Responsibility          Owner
-  ----------------------- ----------------------- -----------------------
-  `hospital_types.h`      Shared `Patient` and    All three
-                          `Medecin` structures
+Files start with the name of their owner. Shared files and standard
+project filenames keep their original names.
 
-  `file_patients.c/.h`    Priority linked-list    Mohamed
-                          operations
-
-  `medecins.c/.h`         Doctor management and   Nassime
-                          allocation
-
-  `saisie.c/.h`           Input reading and       Marwa
-                          validation
-
-  `main.c`                Console menu and module Marwa
-                          coordination
-
-  `tests/`                Unit and integration    Each owner; all review
-                          tests                   integration
-
-  `Makefile`, `README.md` Build and usage         Marwa, with team review
-                          documentation
-  -----------------------------------------------------------------------
+| Owner | Files and responsibilities |
+|---|---|
+| Mohamed | `Mohamed_*` for the patient queue and its tests |
+| Nassime | `Nassime_*` for doctor assignment, tests and the queue fixture |
+| Marwa | `Marwa_*` for the console, input, application stubs and integration scenario |
+| Marwa with team review | `Makefile` and `README.md` |
+| All three | `include/hospital_types.h`, `tests/check_contracts.c` and shared setup |
 
 ------------------------------------------------------------------------
 
@@ -247,7 +233,7 @@ When a doctor is available, `patient_en_cours` must not be treated as a
 valid assignment. Initialize it consistently; for example, use patient
 ID `-1` to indicate that there is no current patient.
 
-### 3.2 `include/file_patients.h`
+### 3.2 `include/Mohamed_file_patients.h`
 
 ``` c
 #ifndef FILE_PATIENTS_H
@@ -284,13 +270,13 @@ void detruireFilePatients(FilePatients *file);
 #endif
 ```
 
-### 3.3 `include/medecins.h`
+### 3.3 `include/Nassime_medecins.h`
 
 ``` c
 #ifndef MEDECINS_H
 #define MEDECINS_H
 
-#include "file_patients.h"
+#include "Mohamed_file_patients.h"
 
 void initialiserMedecin(
     Medecin *medecin,
@@ -388,9 +374,9 @@ particular attention to sorted insertion.
 You own:
 
 ``` text
-include/file_patients.h
-src/file_patients.c
-tests/test_file_patients.c
+include/Mohamed_file_patients.h
+src/Mohamed_file_patients.c
+tests/Mohamed_test_file_patients.c
 ```
 
 Implement:
@@ -488,11 +474,11 @@ to available doctors.
 You own:
 
 ``` text
-include/medecins.h
-src/medecins.c
-tests/test_medecins.c
-tests/stubs/file_queue_stub.c
-tests/stubs/queue_fixture.h
+include/Nassime_medecins.h
+src/Nassime_medecins.c
+tests/Nassime_test_medecins.c
+tests/stubs/Nassime_file_queue_stub.c
+tests/stubs/Nassime_queue_fixture.h
 ```
 
 Implement:
@@ -526,7 +512,7 @@ Do not implement the linked list yourself.
 
 ### Independent start and fixture
 
-Do not wait for Mohamed. Use the supplied queue fixture in `tests/stubs/file_queue_stub.c`.
+Do not wait for Mohamed. Use the supplied queue fixture in `tests/stubs/Nassime_file_queue_stub.c`.
 
 The fixture will:
 
@@ -605,13 +591,13 @@ modules.
 You own:
 
 ``` text
-src/main.c
-src/saisie.c
-include/saisie.h
+src/Marwa_main.c
+src/Marwa_saisie.c
+include/Marwa_saisie.h
 Makefile
 README.md
-tests/test_integration.txt
-tests/stubs/app_stubs.c
+tests/Marwa_test_integration.txt
+tests/stubs/Marwa_app_stubs.c
 ```
 
 The application must:
@@ -665,7 +651,7 @@ patient-ordering and allocation algorithms.
 You depend on the other modules for the final executable, but you can
 start immediately.
 
-Use the supplied stubs in `tests/stubs/app_stubs.c`. They cover:
+Use the supplied stubs in `tests/stubs/Marwa_app_stubs.c`. They cover:
 
 -   `insererPatientPrioritaire`
 -   `afficherFilePatients`
@@ -703,8 +689,8 @@ Integrate in this order. Do not merge all three implementations
 simultaneously.
 
 1.  **All three --- shared contracts:** Agree on `hospital_types.h`,
-    `file_patients.h`, `medecins.h`, field names, function signatures,
-    `saisie.h`, and return-value conventions. These headers are in the baseline.
+    `Mohamed_file_patients.h`, `Nassime_medecins.h`, field names, function signatures,
+    `Marwa_saisie.h`, and return-value conventions. These headers are in the baseline.
 2.  **Mohamed --- patient list:** Merge the linked-list implementation
     and its unit tests.
 3.  **Nassime --- doctor allocation:** Merge doctor management and
@@ -728,7 +714,7 @@ Follow [Start here](docs/START_HERE.md) to track your existing branch,
 run your checks and submit a pull request against `main`.
 
 Marwa coordinates the final application integration because she owns
-`main.c` and the build configuration. No one should silently change
+`Marwa_main.c` and the build configuration. No one should silently change
 another person's module to resolve an interface mismatch; discuss and
 fix the contract together.
 
@@ -882,5 +868,5 @@ directly against the corresponding PDF.
 ## 12. First action
 
 Follow [Start here](docs/START_HERE.md) for SSH checkout, file ownership
-and independent checks. Review Section 3 and `include/saisie.h` together
+and independent checks. Review Section 3 and `include/Marwa_saisie.h` together
 before implementation. Source files and student tests are intentional TODOs.

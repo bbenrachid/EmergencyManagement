@@ -1,6 +1,6 @@
 #ifndef MEDECINS_H
 #define MEDECINS_H
-#include "file_patients.h"
+#include "Mohamed_file_patients.h"
 
 void initialiserMedecin(Medecin *medecin, int id, const char *nom);
 /* Return number assigned. Only remove a patient for an available doctor. */

@@ -1,6 +1,6 @@
 #ifndef QUEUE_FIXTURE_H
 #define QUEUE_FIXTURE_H
-#include "file_patients.h"
+#include "Mohamed_file_patients.h"
 
 /* Test only: the fixture owns a fixed sequence of three fake patients. */
 void queue_fixture_reset(FilePatients *file, int count);

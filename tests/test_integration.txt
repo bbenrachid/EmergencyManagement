@@ -1,0 +1,11 @@
+End-to-end manual test (after integration)
+1. Register two doctors: Amal (1), Yassine (2).
+2. Register P1 Sara (2,09:10), P2 Youssef (1,09:25),
+   P3 Imane (2,09:05), P4 Adam (2,09:05).
+3. Waiting order: 2,3,4,1.
+4. Allocate: Amal -> 2, Yassine -> 3; waiting 4,1.
+5. Allocate again: no changes (both busy).
+6. Complete Amal's consultation. Allocate again:
+   Amal -> 4, Yassine -> 3; waiting 1.
+7. Reject invalid severity, arrival time, doctor ID and menu choice.
+8. Quit safely.

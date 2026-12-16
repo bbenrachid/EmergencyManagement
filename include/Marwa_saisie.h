@@ -3,34 +3,38 @@
 
 #include "hospital_types.h"
 
-/* Saisies et conversion : 1 succès, 0 sans modifier la sortie. Relancer la saisie
- * invalide, retourner 0 en fin de flux. Seule la console lit le clavier. */
+/* Input and conversion functions return 1 on success or 0 with the output
+ * unchanged. Prompt again after invalid input and return 0 at EOF. Only the
+ * console reads keyboard input. */
 
-/* Sur mémoire vierge, préparer un hôpital vide à minuit, prochain ID 1. */
+/* Initialize a fresh hospital with no patients or doctors, midnight on the
+ * clock and 1 as the next ID. */
 void initialiserHopital(Hopital *hopital);
 
-/* Libérer patients et historique, même après interruption de la saisie initiale. */
+/* Free patients and history even if startup input was interrupted. */
 void fermerHopital(Hopital *hopital);
 
-/* Piloter le menu jusqu'à 0 ou fin de saisie. */
+/* Run the menu until the user selects 0 or input ends. */
 void gererMenu(Hopital *hopital);
 
-/* Bornes incluses, conversion entière contrôlée. */
+/* Check the integer conversion and include both bounds. */
 int lireEntier(const char *invite, int min, int max, int *valeur);
 
-/* Nom non blanc de moins de NOM_MAX octets, sans fin de ligne. */
+/* Read a nonblank name shorter than NOM_MAX bytes, without the newline. */
 int lireNom(const char *invite, char nom[NOM_MAX]);
 
-/* Conversion stricte HH:MM vers 0 à 1439. 0 si format ou heure invalide. */
+/* Convert strict HH:MM input to 0–1439 minutes. Return 0 for invalid format or
+ * time. */
 int convertirHeure(const char *texte, int *minutes);
 
-/* Proposer une heure au moins égale au minimum, sans modifier l'horloge. */
+/* Read a time at or after the minimum without changing the clock. */
 int lireHeure(const char *invite, int minimum, int *minutes);
 
-/* Nom, gravité et arrivée à partir du minimum, sans ID ni allocation. */
+/* Read name, severity and arrival at or after the minimum. Do not allocate a
+ * patient or assign an ID. */
 int saisirPatient(int minimum, SaisiePatient *saisie);
 
-/* Saisir le nom au démarrage, sans créer le médecin. */
+/* Read the doctor's name at startup without creating a doctor. */
 int saisirMedecin(char nom[NOM_MAX]);
 
 #endif

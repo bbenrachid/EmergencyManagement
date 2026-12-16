@@ -2,7 +2,7 @@
 #include "Mohamed_file_patients.h"
 #include "Nassime_medecins.h"
 
-/* Console de test uniquement, étape 1. Un médecin fictif, aucune inscription réelle. */
+/* Stage 1 console tests only. One fictional doctor, no real registrations. */
 void initialiserFiles(FilePrioritaire *files)
 {
     *files = (FilePrioritaire){0};

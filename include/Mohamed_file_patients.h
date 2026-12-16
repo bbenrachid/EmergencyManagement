@@ -3,34 +3,34 @@
 
 #include "hospital_types.h"
 
-/* Réservé au démarrage sur mémoire vierge. Les cinq files sont vides. */
+/* At startup, initialize all five queues in fresh storage. */
 void initialiserFiles(FilePrioritaire *files);
 
-/* Patient détaché en attente, gravité 1 à 5. Ordre (arrivée, id), sans
- * allocation. 1 si inséré, 0 si invalide. */
+/* Insert a detached waiting patient of severity 1–5 in (arrival, ID) order
+ * without allocating memory. Return 1 on success or 0 for invalid input. */
 int insererPatient(FilePrioritaire *files, Patient *patient);
 
-/* Premier de G1 à G5, détaché sans libération ni changement d'état. NULL si
- * vide. */
+/* Detach the first patient in G1–G5 priority order without freeing it or
+ * changing its state. Return NULL if empty. */
 Patient *extrairePrioritaire(FilePrioritaire *files);
 
-/* Précondition : membre connu de sa file. Détache sans libérer, liens remis à
- * NULL. */
+/* The patient must belong to this queue. Detach without freeing and reset both
+ * links to NULL. */
 void retirerPatient(FilePrioritaire *files, Patient *patient);
 
-/* Ordre de passage, identifiants et heures HH:MM. */
+/* Display patients in priority order with IDs and HH:MM times. */
 void afficherFiles(const FilePrioritaire *files);
 
-/* 1 si ordre, états, liens, bornes et compteurs sont cohérents, 0 sinon. */
+/* Return 1 if order, states, links, endpoints and counts agree, otherwise 0. */
 int verifierFiles(const FilePrioritaire *files);
 
-/* Valide, alloue et attribue le prochain ID. Succès : heure et ID validés,
- * patient emprunté par l'appelant. NULL sans effet sinon. La console déclenche
- * ensuite l'affectation. */
+/* Validate input, allocate the record and assign the next ID. On success,
+ * commit the time and ID and return a borrowed pointer. The console then
+ * triggers assignment. Return NULL without changes on failure. */
 Patient *enregistrerPatient(Hopital *hopital, const SaisiePatient *saisie);
 
-/* Arrêt : vider les références des files et médecins. Libérer les patients de
- * l'étape 1 ou détruire l'index de l'étape 2. */
+/* At shutdown, clear queue and doctor references. Free patients in stage 1 or
+ * destroy the index in stage 2. */
 void detruirePatients(Hopital *hopital);
 
 #endif

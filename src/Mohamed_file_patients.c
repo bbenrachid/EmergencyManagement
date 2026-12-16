@@ -3,7 +3,8 @@
 #include "Mohamed_hachage.h"
 #endif
 
-/* Mohamed — TODO initialiserFiles, verifierFiles et afficherFiles (vide, liens, totaux).
- * TODO insererPatient (O(1) usuel, O(n) au pire), retirerPatient et
- * extrairePrioritaire (O(1), dernier élément compris).
- * TODO enregistrerPatient et detruirePatients selon ETAPE, sans fuite en cas d'échec. */
+/* Mohamed — TODO initialiserFiles, verifierFiles and afficherFiles. Check
+ * empty queues, links and totals. TODO insererPatient in O(1) for normal
+ * arrivals and O(n) worst case. TODO retirerPatient and extrairePrioritaire in
+ * O(1), including the last patient. TODO enregistrerPatient and
+ * detruirePatients according to ETAPE. Avoid leaks on failure. */

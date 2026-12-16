@@ -21,8 +21,8 @@ typedef struct {
 typedef struct Patient {
     int id;
     char nom[NOM_MAX];
-    int gravite;        /* 1 est la priorité maximale. */
-    int heure_arrivee;  /* Minutes depuis minuit, inchangées après réévaluation. */
+    int gravite;        /* 1 is the highest priority. */
+    int heure_arrivee;  /* Minutes since midnight. Reassessment preserves this value. */
     EtatPatient etat;
     struct Patient *precedent;
     struct Patient *suivant;
@@ -35,13 +35,13 @@ typedef struct {
 } File;
 
 typedef struct {
-    File niveaux[NB_GRAVITES]; /* Indice gravité moins un. */
+    File niveaux[NB_GRAVITES]; /* Index by severity minus one. */
     int total;
 } FilePrioritaire;
 
 typedef struct CelluleHachage {
     Patient *patient;
-    struct CelluleHachage *suivant; /* Chaînage distinct de la file. */
+    struct CelluleHachage *suivant; /* Hash chains use separate links. */
 } CelluleHachage;
 
 typedef struct {
@@ -51,9 +51,9 @@ typedef struct {
 typedef struct {
     int id;
     char nom[NOM_MAX];
-    int disponible; /* 1 si et seulement si patient_actuel vaut NULL. */
+    int disponible; /* 1 exactly when patient_actuel is NULL. */
     int debut_consultation;
-    int nb_consultations; /* Consultations terminées. */
+    int nb_consultations; /* Completed consultations. */
     Patient *patient_actuel;
 } Medecin;
 
@@ -74,13 +74,13 @@ typedef struct {
     int nb_medecins;
     Consultation *historique;
     int heure_actuelle;
-    int prochain_id; /* Premier ID disponible, initialement 1. */
+    int prochain_id; /* Next available ID, initially 1. */
 } Hopital;
 
 typedef struct {
-    int par_etat[3]; /* Indice EtatPatient. */
-    int par_medecin[MAX_MEDECINS]; /* ID moins un. */
-    int par_gravite[NB_GRAVITES]; /* Gravité moins un. */
+    int par_etat[3]; /* Indexed by EtatPatient. */
+    int par_medecin[MAX_MEDECINS]; /* Doctor ID minus one. */
+    int par_gravite[NB_GRAVITES]; /* Severity minus one. */
     double attente_moyenne;
     int attente_min;
     int attente_max;

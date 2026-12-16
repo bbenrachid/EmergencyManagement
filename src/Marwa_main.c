@@ -6,6 +6,7 @@
 #include "Marwa_historique.h"
 #endif
 
-/* Marwa — TODO initialiserHopital, fermerHopital, gererMenu et int main(void).
- * Prévoir la fin de saisie au démarrage, les choix hors étape et l'affectation
- * après inscription réussie. Ne pas avancer l'heure sur un refus. */
+/* Marwa — TODO initialiserHopital, fermerHopital, gererMenu and int
+ * main(void). Handle EOF at startup and menu choices outside the current
+ * stage. Trigger assignment after successful registration. Rejected events
+ * must leave the clock unchanged. */

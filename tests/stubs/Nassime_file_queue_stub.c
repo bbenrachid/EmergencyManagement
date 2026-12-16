@@ -7,7 +7,7 @@
 #include "Marwa_historique.h"
 #endif
 
-/* Tests de Nassime uniquement. Réponses imposées par le scénario. */
+/* Nassime's tests only. The scenario supplies fixed responses. */
 Scenario scenario;
 
 Patient *extrairePrioritaire(FilePrioritaire *files)

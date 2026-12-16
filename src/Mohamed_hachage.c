@@ -1,5 +1,5 @@
 #include "Mohamed_hachage.h"
 
-/* Mohamed — TODO initialiserIndex et detruireIndex (table vide ou collisions).
- * TODO ajouterIndex et rechercherPatient, O(1 + n/101) en moyenne sous
- * répartition uniforme. Prévoir doublon et échec mémoire. */
+/* Mohamed — TODO initialiserIndex and detruireIndex for empty tables and
+ * collisions. TODO ajouterIndex and rechercherPatient in expected O(1 + n/101)
+ * under uniform hashing. Handle duplicates and allocation failure. */

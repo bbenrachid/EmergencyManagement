@@ -3,18 +3,19 @@
 
 #include "hospital_types.h"
 
-/* Table vierge, 101 cases vides après initialisation. */
+/* Initialize a fresh table with 101 empty buckets. */
 void initialiserIndex(TableHachage *index);
 
-/* 1 transfère la propriété du patient à la table. 0 sur ID invalide, doublon ou
- * échec mémoire, sans transfert ni modification. */
+/* Return 1 to transfer ownership to the table. On invalid ID, duplicate or
+ * allocation failure, return 0 without changes or ownership transfer. */
 int ajouterIndex(TableHachage *index, Patient *patient);
 
-/* ID positif, résultat emprunté dans tout état ou NULL si absent. */
+/* Look up a positive ID in any patient state. Return a borrowed pointer or
+ * NULL if absent. */
 Patient *rechercherPatient(const TableHachage *index, int id);
 
-/* Après détachement des références, libérer patients et cellules puis laisser la
- * table vide. */
+/* After clearing external references, free patients and chain nodes and leave
+ * the table empty. */
 void detruireIndex(TableHachage *index);
 
 #endif

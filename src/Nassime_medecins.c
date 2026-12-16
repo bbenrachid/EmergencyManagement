@@ -5,7 +5,8 @@
 #include "Marwa_historique.h"
 #endif
 
-/* Nassime — TODO initialiserMedecin, ajouterMedecin et afficherMedecins.
- * TODO affecterPatients en O(d), même si tous sont occupés, puis
- * terminerConsultation (ID inconnu, historique impossible à l'étape 2).
- * TODO modifierGravite à l'étape 2, sans changer l'arrivée ni interrompre un soin. */
+/* Nassime — TODO initialiserMedecin, ajouterMedecin and afficherMedecins. TODO
+ * affecterPatients in O(d), even when all doctors are busy. TODO
+ * terminerConsultation for unknown IDs and stage 2 history failures. TODO
+ * modifierGravite in stage 2 without changing arrival time or interrupting
+ * care. */

@@ -1,5 +1,5 @@
 #include "Marwa_saisie.h"
 
-/* Marwa — TODO lireEntier, lireNom, convertirHeure et lireHeure.
- * Prévoir ligne tronquée, texte résiduel, minuit et fin de flux.
- * TODO saisirPatient et saisirMedecin sans modifier l'hôpital. */
+/* Marwa — TODO lireEntier, lireNom, convertirHeure and lireHeure. Handle
+ * truncated lines, trailing text, midnight and EOF. TODO saisirPatient and
+ * saisirMedecin without changing the hospital. */

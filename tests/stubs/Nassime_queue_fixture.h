@@ -3,7 +3,7 @@
 
 #include "hospital_types.h"
 
-/* Tests seuls. Réponses déjà ordonnées, aucune liste réelle. */
+/* Tests only. Responses are already ordered. No real list is used. */
 typedef struct {
     Patient *ordre[2];
     int position;

@@ -1,5 +1,6 @@
 #include "Marwa_historique.h"
 
-/* Marwa — TODO ajouterConsultation (O(1)), afficherHistorique et detruireHistorique.
- * TODO calculerStatistiques et afficherStatistiques (aucune fiche, moyennes).
- * TODO exporterCSV en O(k), y compris les erreurs de fermeture. */
+/* Marwa — TODO ajouterConsultation in O(1), afficherHistorique and
+ * detruireHistorique. TODO calculerStatistiques and afficherStatistiques
+ * including empty history and averages. TODO exporterCSV in O(k), including
+ * file close errors. */

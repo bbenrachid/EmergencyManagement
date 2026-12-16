@@ -57,7 +57,7 @@ int main(void)
     assert(modifierGravite(&h, 6, 5, 572));
     assert(scenario.ancienne_gravite == 1 && s.gravite == 5 && s.heure_arrivee == 568);
     assert(h.file.total == 1 && s.etat == EN_ATTENTE);
-    /* Cas isolé avec un médecin libre au moment du reclassement. */
+    /* Isolated case with a doctor available at reassessment. */
     Hopital libre = {.heure_actuelle = 572};
     assert(ajouterMedecin(&libre, "Amal"));
     Patient t = {.id = 7, .nom = "Salma", .gravite = 4, .heure_arrivee = 570};

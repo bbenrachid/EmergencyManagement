@@ -126,6 +126,8 @@ Example:
 
 Expected order: `P2 -> P3 -> P4 -> P1`.
 
+![The queue links Youssef (2), Imane (3), Adam (4) and Sara (1) in priority order, ending at NULL.](docs/diagrams/02-file.png)
+
 Expected operation costs:
 
 -   Insert in priority order: `O(n)` worst case.
@@ -155,6 +157,8 @@ Scanning for available doctors costs `O(d)`, where `d` is the number of
 doctors.
 
 ### 2.3 Module layout
+
+![Marwa’s menu adds patients to Mohamed’s queue and starts Nassime’s doctor assignment module, which requests the next patient.](docs/diagrams/01-equipe.png)
 
 ``` text
 EmergencyManagement/
@@ -514,6 +518,8 @@ Do not implement the linked list yourself.
 
 Do not wait for Mohamed. Use the supplied queue fixture in `tests/stubs/Nassime_file_queue_stub.c`.
 
+![Nassime’s allocation tests use a simulated queue with make test-doctors-stub. The application uses Mohamed’s queue with make app.](docs/diagrams/04-tests.png)
+
 The fixture will:
 
 -   Return three predefined patients in a known priority order.
@@ -756,6 +762,8 @@ precedence. Imane is before Adam because their severity and arrival time
 are equal, and Imane has the lower patient ID.
 
 ### Step B --- allocate patients
+
+![Amal takes Youssef and Yassine takes Imane. Adam and Sara remain in the waiting list.](docs/diagrams/03-affectation.png)
 
 Expected:
 

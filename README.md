@@ -69,6 +69,8 @@ requirements:
 
 ### 2.1 Data flow
 
+![Marwa’s menu registers patients in Mohamed’s queue and requests assignments from Nassime’s module. The module takes the highest-priority patient and updates doctor availability.](docs/diagrams/05-data-flow.png)
+
 ``` text
 Register patient
       |
@@ -705,6 +707,8 @@ simultaneously.
     build configuration. Use `make app` to link only production modules.
 5.  **All three --- verification:** Run unit tests, integration tests,
     and the complete demonstration scenario.
+
+![Nassime’s doctor assignment module uses a simulated queue for independent tests and Mohamed’s real queue in the final application.](docs/diagrams/06-doctor-builds.png)
 
 ### Minimal Git workflow
 

@@ -1,884 +1,136 @@
-# Hospital Emergency Management
+# EmergencyManagement
 
-**Course:** Structures de Données et Algorithmique Avancée (SDA)\
-**Institution:** ENSA Al Hoceima\
-**Team:** Mohamed, Nassime, Marwa\
-**Language:** C
+ENSA Al Hoceima · ID-1 Data Engineering · Structures de données et algorithmique avancée · C11
 
-This README is the shared project reference. It records the agreed
-scope, architecture, interfaces, individual workstreams, integration
-sequence, and demonstration scenario.
+**Consigne du professeur**
+« Gestion des urgences hospitalières : Ordonner les patients selon la gravité et l’heure d’arrivée, puis affecter les médecins disponibles. »
 
-------------------------------------------------------------------------
+**Choix de l'équipe**
+Simulation pédagogique sur une journée, avec des données fictives. Le but est de justifier l'ordre de passage, le coût des opérations et la durée de vie des données.
 
-## 1. Project brief
+**État du dépôt**
+Les types, contrats, contrôles de compilation, jeux d'essai et doublures sont prêts. Les trois étudiants écrivent et expliquent les fonctions de `src/`. Aucun résultat fonctionnel n'est acquis.
 
-The professor's entire brief is:
+## Étapes et critères de fin
 
-> Gestion des urgences hospitalières\
-> Ordonner les patients selon la gravité et l'heure d'arrivée, puis
-> affecter les médecins disponibles.
-
-The program will be a small console application that:
-
-1.  Registers patients with a severity level and arrival time.
-2.  Maintains patients in priority order.
-3.  Assigns the highest-priority waiting patients to available doctors.
-4.  Allows a consultation to be completed, making that doctor available
-    again.
-5.  Displays the waiting list and doctors' statuses.
-
-The project is an educational simulation, **not a clinical triage
-system**.
-
-### Requirements versus design decisions
-
-  -----------------------------------------------------------------------
-  Professor explicitly requires       Our design decision
-  ----------------------------------- -----------------------------------
-  Order patients by severity          Severity levels 1--5; 1 is the most
-                                      urgent
-
-  Consider arrival time               Store arrival time as minutes since
-                                      midnight
-
-  Assign available doctors            Assign the first waiting patient to
-                                      each available doctor, in doctor
-                                      registration order
-
-  Manage hospital emergencies         Console-based C application
-  -----------------------------------------------------------------------
-
-The following are project assumptions, not additional professor
-requirements:
-
--   Severity 1 is the highest priority; severity 5 is the lowest.
--   Earlier arrival wins when severity is equal.
--   If severity and arrival time are both equal, the lower patient ID
-    wins. IDs are assigned in registration order.
--   All doctors are interchangeable.
--   Each doctor handles at most one patient at a time.
--   Consultation completion is triggered manually through the menu.
--   Data remains in memory; file/database persistence is out of scope.
--   The simulation uses one day. Valid arrival times are `00:00` through
-    `23:59`.
-
-------------------------------------------------------------------------
-
-## 2. Architecture
-
-### 2.1 Data flow
-
-![Marwa’s menu registers patients in Mohamed’s queue and requests assignments from Nassime’s module. The module takes the highest-priority patient and updates doctor availability.](docs/diagrams/05-data-flow.png)
-
-``` text
-Register patient
-      |
-      v
-Validate patient input
-      |
-      v
-Insert patient into priority-ordered linked list
-      |
-      v
-Find available doctors (array, registration order)
-      |
-      v
-Remove first patient from waiting list
-and assign that patient to the available doctor
-      |
-      +--------------------------+
-      |                          |
-      v                          v
-Doctor becomes occupied     No doctor available
-      |                          |
-      v                          v
-Consultation completed      Patient stays waiting
-      |
-      v
-Doctor becomes available
-      |
-      v
-Allocation can run again
-```
-
-### 2.2 Chosen data structures
-
-#### Patients: sorted singly linked list
-
-Each node contains a `Patient` and a pointer to the next node.
-
-The list is kept sorted when each patient is inserted. We do not sort
-the whole list after every registration.
-
-**Ordering rule:**
-
-1.  Lower severity number first.
-2.  Earlier arrival time first.
-3.  Lower patient ID first.
-
-Example:
-
-  Patient     Severity Arrival
-  --------- ---------- ---------
-  P2                 1 09:25
-  P3                 2 09:05
-  P4                 2 09:05
-  P1                 2 09:10
-
-Expected order: `P2 -> P3 -> P4 -> P1`.
-
-![The queue links Youssef (2), Imane (3), Adam (4) and Sara (1) in priority order, ending at NULL.](docs/diagrams/02-file.png)
-
-Expected operation costs:
-
--   Insert in priority order: `O(n)` worst case.
--   Remove first patient: `O(1)`.
--   Display/traverse waiting list: `O(n)`.
-
-**Why:** The available SDA linked-list material covers nodes, pointers,
-dynamic allocation, traversal, insertion, deletion, and complexity. A
-sorted linked list is sufficient for this small project and avoids
-introducing a heap or another unstudied structure.
-
-#### Doctors: fixed-size array
-
-Use an array of at most 10 doctors.
-
-Each doctor stores:
-
--   ID.
--   Name.
--   Availability (`1` = available, `0` = occupied).
--   Current patient.
-
-The allocation function scans the array in registration order. This is
-simple and appropriate for a small, fixed doctor list.
-
-Scanning for available doctors costs `O(d)`, where `d` is the number of
-doctors.
-
-### 2.3 Module layout
-
-![Marwa’s menu adds patients to Mohamed’s queue and starts Nassime’s doctor assignment module, which requests the next patient.](docs/diagrams/01-equipe.png)
-
-``` text
-EmergencyManagement/
-|
-|-- docs/START_HERE.md
-|
-|-- include/
-|   |-- hospital_types.h
-|   |-- Mohamed_file_patients.h
-|   |-- Nassime_medecins.h
-|   `-- Marwa_saisie.h
-|
-|-- src/
-|   |-- Marwa_main.c
-|   |-- Mohamed_file_patients.c
-|   |-- Nassime_medecins.c
-|   `-- Marwa_saisie.c
-|
-|-- tests/
-|   |-- check_contracts.c
-|   |-- Mohamed_test_file_patients.c
-|   |-- Nassime_test_medecins.c
-|   |-- Marwa_test_integration.txt
-|   `-- stubs/
-|
-|-- Makefile
-`-- README.md
-```
-
-Files start with the name of their owner. Shared files and standard
-project filenames keep their original names.
-
-| Owner | Files and responsibilities |
+| Étape | Quand peut-on la valider ? |
 |---|---|
-| Mohamed | `Mohamed_*` for the patient queue and its tests |
-| Nassime | `Nassime_*` for doctor assignment, tests and the queue fixture |
-| Marwa | `Marwa_*` for the console, input, application stubs and integration scenario |
-| Marwa with team review | `Makefile` and `README.md` |
-| All three | `include/hospital_types.h`, `tests/check_contracts.c` and shared setup |
+| 1, obligatoire | `make ETAPE=1 test app` réussit. Au clavier, les médecins sont saisis au démarrage, les patients reçoivent un ID, les files et médecins s'affichent, les affectations et fins respectent l'horloge. Une saisie invalide ne change rien et la sortie libère la mémoire. |
+| 2, obligatoire | `make test app` réussit. La démonstration vérifie la recherche dans les trois états, le reclassement, l'historique, les statistiques et le CSV. Les échecs ne laissent aucune opération partielle. |
+| 3, facultative | Après les deux étapes obligatoires, valider séparément chaque option retenue sur un exemple vérifiable, puis rejouer les tests existants. Options possibles : tri fusion des attentes, alertes d'attente prolongée, sauvegarde et restauration complètes. |
 
-------------------------------------------------------------------------
+Le périmètre se limite à la console et à la bibliothèque standard C. Pas de simulation automatique de journée, de gestion des absences, de planification avancée, de tas, d'arbre de recherche, de programmation dynamique, de redimensionnement, de banc de performances, de base de données ou d'interface graphique.
 
-## 3. Shared contracts --- agree before implementation
+## Organisation
 
-These structures and function signatures are the common interface. Do
-not independently change field names, parameter types, or return-value
-meanings.
+[Les types partagés](include/hospital_types.h) sont indépendants des modules. Chaque en-tête de `include/` fixe les entrées et sorties du fichier correspondant dans `src/`. Le point d'entrée appartient à Marwa. Les assertions et scénarios sont dans `tests/`, les doublures dans `tests/stubs/`, les sorties de compilation dans `build/` et l'export dans `data/`.
 
-### 3.1 `include/hospital_types.h`
+| Guide et branche | Responsabilité | Dépendances |
+|---|---|---|
+| [Mohamed](docs/Mohamed_TASKS.md) · `feature/patient-queue` | Inscription, files et index | Types communs |
+| [Nassime](docs/Nassime_TASKS.md) · `feature/doctor-assignment` | Médecins, affectation, fin et réévaluation | Files, puis index et historique |
+| [Marwa](docs/Marwa_TASKS.md) · `feature/console-app` | Console, cycle de vie, historique, statistiques et export | Console reliée aux deux autres modules. Historique indépendant. |
 
-``` c
-#ifndef HOSPITAL_TYPES_H
-#define HOSPITAL_TYPES_H
+Les fichiers individuels commencent par le prénom suivi de `_`. Toute évolution des contrats partagés se décide ensemble.
 
-#define NOM_MAX 50
-#define MAX_MEDECINS 10
+## Règles communes
 
-typedef struct {
-    int id;
-    char nom[NOM_MAX];
-    int gravite;
-    int heure_arrivee; /* Minutes since midnight */
-} Patient;
+- **Temps.** L'horloge manuelle commence à 00:00. Chaque inscription, fin ou réévaluation propose une heure HH:MM, stockée en minutes de 0 à 1439. L'égalité est permise, le recul interdit. Seul un événement accepté valide l'heure. Consulter ou exporter ne fait pas avancer le temps.
+- **Ordre.** Comparer par gravité, heure d'arrivée puis ID croissants. G1 passe avant G5. Les ID positifs commencent à 1 et augmentent à chaque inscription réussie. Un patient en attente figure dans une seule file, à l'indice `gravite - 1`.
+- **Files.** Cinq files doublement chaînées ordonnées, FIFO pour les arrivées chronologiques. Vérifier le couple (arrivée, ID) avant tout ajout direct en queue. Une réévaluation conserve l'arrivée et peut exiger une insertion en tête ou au milieu. Extraction de G1 à G5. Maintenir tête, queue, taille et total. Une file vide a deux extrémités NULL, un patient détaché a deux liens NULL.
+- **Médecins.** De 1 à 10 au démarrage, interchangeables, rangés par ID croissant dès la création. La console appelle `affecterPatients` après inscription réussie. Nassime le fait après une fin ou une réévaluation réussie. Chaque consultation commence à l'heure courante. Aucun remplacement d'un patient en cours. Seul un patient en attente peut changer de gravité.
+- **Index.** 101 cases fixes, indice `id % TAILLE_HACHAGE`. Les collisions utilisent une liste externe de cellules, indépendante des liens des files. Refuser tout ID déjà présent. Le même patient reste accessible en consultation et après sa fin.
 
-typedef struct {
-    int id;
-    char nom[NOM_MAX];
-    int disponible; /* 1 = available, 0 = occupied */
-    Patient patient_en_cours;
-} Medecin;
+## Mémoire et erreurs
 
-#endif
+Marwa initialise un `Hopital` vierge, puis appelle les initialisations des modules actifs. Mohamed alloue une seule fiche par inscription. En cas d'échec, aucune inscription partielle, aucun changement d'ID ou d'heure. L'extraction détache sans libérer. Les pointeurs renvoyés à la console sont empruntés.
+
+**Étape 1.** La file possède le patient en attente, puis le médecin en devient responsable. Nassime libère la fiche à la fin validée après avoir retiré la référence du médecin. À la fermeture, Marwa appelle `detruirePatients` pour libérer les patients encore en file ou en consultation, chacun une fois.
+
+**Étape 2.** Dès que `ajouterIndex` réussit, l'index est l'unique propriétaire. Avant ce transfert, Mohamed reste responsable de toute allocation refusée. Files et médecins empruntent la même adresse. Une fin réussie laisse la fiche à l'état `TERMINE`. L'historique possède ses propres nœuds, avec des valeurs copiées. Si l'ajout échoue, conserver consultation, heure, file et compteurs. À la fermeture, `detruirePatients` détache les références puis appelle `detruireIndex` une seule fois. Marwa appelle aussi `detruireHistorique`.
+
+## Coûts
+
+On note n le nombre de patients enregistrés, d celui des médecins, k celui des consultations terminées et α = n / 101. La longueur d'une file est au plus n.
+
+| Opération | Ancienne liste simple triée | Nouvelle architecture |
+|---|---|---|
+| Insérer dans la file | O(n) au pire | O(1) si arrivées chronologiques et ID croissants, O(n) au pire pour reclasser |
+| Extraire le premier | O(1) | O(1), cinq niveaux fixes |
+| Retirer un membre connu | O(n) sans prédécesseur connu | O(1) grâce aux deux liens |
+| Rechercher par ID | O(n) séquentiel | O(1 + α) en moyenne si bonne répartition, O(n) au pire |
+
+Le coût moyen de recherche reste constant seulement si la charge est maîtrisée. L'insertion en file ne comprend pas le contrôle des doublons de l'index. L'affectation coûte O(d) car les médecins sont déjà ordonnés. Les mesures sur l'historique coûtent O(k), le décompte par état O(101 + n) et le parcours des médecins O(d). Le gain en accès exige un lien supplémentaire par patient, des cellules d'index et davantage d'invariants à vérifier.
+
+## Compilation et essais
+
+Depuis la racine avec GCC et GNU Make, utiliser `make help`, puis `make check-contracts` et `make check-scaffold`. Ces contrôles vérifient les signatures et la syntaxe sans exécuter les algorithmes. Les cibles `check-queue`, `check-doctors` et `check-console` limitent le contrôle à un groupe.
+
+| Commande après implémentation | Résultat attendu |
+|---|---|
+| `make ETAPE=1 test-queue test-doctors` | Socle sans hachage ni historique |
+| `make test-queue test-hash` | Files, inscription indexée et collisions |
+| `make test-doctors test-history` | Médecins avec doublures, historique avec données locales |
+| `make ETAPE=1 app` ou `make app` | Lancer `./build/EmergencyManagement` sans doublures |
+| `make test` puis `make clean` | Quatre suites, puis nettoyage des sorties de compilation |
+
+Par défaut `ETAPE=2`. Isoler les appels et définitions propres aux extensions avec `#if ETAPE == 2`. Une référence indéfinie indique une fonction manquante. Les essais isolés ne remplacent pas le [scénario intégré](tests/Marwa_test_integration.txt).
+
+## Console et démonstration
+
+À l'étape 1, proposer uniquement 1 à 4 et 0. À l'étape 2, proposer le menu complet.
+
+```text
+============= EmergencyManagement =============
+ 1. Enregistrer un patient
+ 2. Afficher les patients en attente
+ 3. Afficher les médecins
+ 4. Terminer une consultation
+ 5. Rechercher un patient par ID
+ 6. Réévaluer la gravité d'un patient
+ 7. Afficher l'historique
+ 8. Afficher les statistiques
+ 9. Exporter l'historique (CSV)
+ 0. Quitter
+===============================================
 ```
 
-When a doctor is available, `patient_en_cours` must not be treated as a
-valid assignment. Initialize it consistently; for example, use patient
-ID `-1` to indicate that there is no current patient.
-
-### 3.2 `include/Mohamed_file_patients.h`
-
-``` c
-#ifndef FILE_PATIENTS_H
-#define FILE_PATIENTS_H
-
-#include "hospital_types.h"
-
-typedef struct CellulePatient {
-    Patient patient;
-    struct CellulePatient *suivant;
-} CellulePatient;
-
-typedef struct {
-    CellulePatient *tete;
-    int taille;
-} FilePatients;
-
-void initialiserFile(FilePatients *file);
-
-int insererPatientPrioritaire(
-    FilePatients *file,
-    Patient patient
-);
-
-int defilerPatient(
-    FilePatients *file,
-    Patient *patient
-);
-
-void afficherFilePatients(const FilePatients *file);
-
-void detruireFilePatients(FilePatients *file);
-
-#endif
-```
-
-### 3.3 `include/Nassime_medecins.h`
-
-``` c
-#ifndef MEDECINS_H
-#define MEDECINS_H
-
-#include "Mohamed_file_patients.h"
-
-void initialiserMedecin(
-    Medecin *medecin,
-    int id,
-    const char *nom
-);
-
-int affecterPatients(
-    FilePatients *file,
-    Medecin medecins[],
-    int nbMedecins
-);
-
-int terminerConsultation(
-    Medecin medecins[],
-    int nbMedecins,
-    int idMedecin
-);
-
-void afficherMedecins(
-    const Medecin medecins[],
-    int nbMedecins
-);
-
-#endif
-```
-
-### 3.4 Return-value conventions
-
-  -----------------------------------------------------------------------
-  Function                            Meaning
-  ----------------------------------- -----------------------------------
-  `insererPatientPrioritaire`         `1` = inserted; `0` = allocation
-                                      failure or invalid input
-
-  `defilerPatient`                    `1` = patient returned; `0` = list
-                                      empty or invalid arguments
-
-  `affecterPatients`                  Number of successful assignments
-
-  `terminerConsultation`              `1` = consultation completed; `0` =
-                                      invalid ID or doctor already
-                                      available
-  -----------------------------------------------------------------------
-
-Additional invariants:
-
--   An empty list has `tete == NULL` and `taille == 0`.
--   Every successful insertion increases `taille` exactly once.
--   Every successful removal decreases `taille` exactly once.
--   The last linked-list node has `suivant == NULL`.
--   A patient is removed only after an available doctor has been
-    identified.
--   A busy doctor must never be overwritten with another patient.
--   A doctor can be marked available again only through a valid
-    completion operation.
--   Patient IDs must be unique.
--   `affecterPatients` returns the number assigned during that call.
-
-------------------------------------------------------------------------
-
-## 4. Workstream 1 --- Mohamed: patient priority management
-
-**Objective:** Implement and test the priority-ordered singly linked
-list.
-
-**First work block:** 75 minutes.
-
-### Learn first
-
-  -----------------------------------------------------------------------
-  Course source                       Focus
-  ----------------------------------- -----------------------------------
-  Chapter 0 --- Rappel                Structures, pointers, `malloc`,
-                                      `free`
-
-  Ch5 linked-list memo                Node representation,
-                                      initialization, traversal,
-                                      insertion, deletion
-
-  TD/TP linked-list material          Creating, traversing, inserting
-                                      into, and deleting from linked
-                                      lists
-
-  Chapter 4 --- Tri et recherche      Ordering by keys and comparing
-                                      records
-  -----------------------------------------------------------------------
-
-Start with the linked-list memo's sections on the node representation,
-list initialization, traversal, insertion, and complexity. Give
-particular attention to sorted insertion.
-
-### Build
-
-You own:
-
-``` text
-include/Mohamed_file_patients.h
-src/Mohamed_file_patients.c
-tests/Mohamed_test_file_patients.c
-```
-
-Implement:
-
-1.  `initialiserFile`
-2.  `insererPatientPrioritaire`
-3.  `defilerPatient`
-4.  `afficherFilePatients`
-5.  `detruireFilePatients`
-
-### Required cases
-
--   Empty list.
--   One-element list.
--   Insertion at the beginning.
--   Insertion in the middle.
--   Insertion at the end.
--   Same severity but different arrival times.
--   Same severity and arrival time, resolved by patient ID.
--   Allocation failure.
--   Removal until the list is empty.
--   Destruction of an empty and a non-empty list.
-
-### Independent start and fixture
-
-You do not need the doctor module or the menu. Create a test program
-that inserts:
-
-``` text
-P1: severity 2, arrival 09:10, ID 1
-P2: severity 1, arrival 09:25, ID 2
-P3: severity 2, arrival 09:05, ID 3
-P4: severity 2, arrival 09:05, ID 4
-```
-
-Expected removal order:
-
-``` text
-P2
-P3
-P4
-P1
-```
-
-Convert times to minutes since midnight in the test data:
-
--   `09:05` = `545`
--   `09:10` = `550`
--   `09:25` = `565`
-
-### Done means
-
--   All five functions work.
--   Ordering and tie-breaking are correct.
--   Edge cases are tested.
--   Allocated nodes are freed.
--   Mohamed can draw and explain pointer changes during insertion and
-    removal.
-
-### First-block plan
-
--   15 min: study the linked-list representation.
--   15 min: draw sorted insertion on paper.
--   30 min: implement initialization, insertion, and removal.
--   15 min: compile and run basic tests.
-
-------------------------------------------------------------------------
-
-## 5. Workstream 2 --- Nassime: doctor management and allocation
-
-**Objective:** Implement doctor operations and assign waiting patients
-to available doctors.
-
-**First work block:** 75 minutes.
-
-### Learn first
-
-  -----------------------------------------------------------------------
-  Course source                       Focus
-  ----------------------------------- -----------------------------------
-  Chapter 0 --- Rappel                Arrays, structures, functions,
-                                      pointers
-
-  TD-TP1                              Defining and manipulating
-                                      structures; arrays of structures
-
-  Chapter 3 --- Complexité            Counting operations and expressing
-                                      complexity
-
-  Chapter 4 --- Tri et recherche      Ordering criteria and tie-breaking
-  -----------------------------------------------------------------------
-
-### Build
-
-You own:
-
-``` text
-include/Nassime_medecins.h
-src/Nassime_medecins.c
-tests/Nassime_test_medecins.c
-tests/stubs/Nassime_file_queue_stub.c
-tests/stubs/Nassime_queue_fixture.h
-```
-
-Implement:
-
-1.  `initialiserMedecin`
-2.  `afficherMedecins`
-3.  `affecterPatients`
-4.  `terminerConsultation`
-
-Allocation logic:
-
-``` text
-For each doctor, in registration order:
-
-    If the doctor is available:
-
-        Try to remove the first patient
-        from the priority list.
-
-        If a patient was returned:
-
-            Assign the patient to the doctor.
-            Mark the doctor as occupied.
-
-        Otherwise:
-
-            Stop; the waiting list is empty.
-```
-
-Do not implement the linked list yourself.
-
-### Independent start and fixture
-
-Do not wait for Mohamed. Use the supplied queue fixture in `tests/stubs/Nassime_file_queue_stub.c`.
-
-![Nassime’s allocation tests use a simulated queue with make test-doctors-stub. The application uses Mohamed’s queue with make app.](docs/diagrams/04-tests.png)
-
-The fixture will:
-
--   Return three predefined patients in a known priority order.
--   Return `0` when no patients remain.
--   Match the exact `defilerPatient` function signature.
-
-This lets you test doctor allocation independently. Do not include the
-stub in the final application build.
-
-### Required cases
-
-  -----------------------------------------------------------------------
-  Scenario                            Expected result
-  ----------------------------------- -----------------------------------
-  Two available doctors, two patients Two assignments
-
-  One available doctor, three         One assignment
-  patients
-
-  No available doctors                No patient removed
-
-  Empty waiting list                  No doctor assignment
-
-  Finish a valid consultation         Doctor becomes available
-
-  Invalid doctor ID                   Return `0`
-
-  Doctor already available            Return `0`
-
-  Busy doctor during allocation       Existing assignment remains
-                                      unchanged
-  -----------------------------------------------------------------------
-
-### Done means
-
--   All doctor functions work.
--   Multiple assignments work in one call.
--   Busy doctors are never overwritten.
--   No patient is removed without an available doctor.
--   Unit tests pass with the fake queue.
--   Nassime can explain the allocation loop and its complexity.
-
-### First-block plan
-
--   20 min: study structures and arrays.
--   15 min: trace an allocation example on paper.
--   25 min: implement initialization and allocation.
--   15 min: test with the fake queue.
-
-------------------------------------------------------------------------
-
-## 6. Workstream 3 --- Marwa: console interface, validation, and integration
-
-**Objective:** Build the console application that connects the two
-modules.
-
-**First work block:** 90 minutes.
-
-### Learn first
-
-  -----------------------------------------------------------------------
-  Course source                       Focus
-  ----------------------------------- -----------------------------------
-  Chapter 0 --- Rappel                Functions, loops, conditions,
-                                      arrays, structures
-
-  TD-TP1                              Reading, displaying, and
-                                      manipulating structured data
-
-  Chapter 0 --- C basics              Input/output and function calls
-  -----------------------------------------------------------------------
-
-### Build
-
-You own:
-
-``` text
-src/Marwa_main.c
-src/Marwa_saisie.c
-include/Marwa_saisie.h
-Makefile
-README.md
-tests/Marwa_test_integration.txt
-tests/stubs/Marwa_app_stubs.c
-```
-
-The application must:
-
-1.  Ask for the number of doctors and their names at startup.
-2.  Display a menu.
-3.  Register patients.
-4.  Display the waiting list.
-5.  Trigger patient allocation.
-6.  Display doctor availability and current assignments.
-7.  Finish a consultation.
-8.  Exit safely and destroy the waiting list.
-
-Suggested menu:
-
-``` text
-==================================
-  GESTION DES URGENCES HOSPITALIERES
-==================================
-
-1. Ajouter un patient
-2. Afficher les patients en attente
-3. Affecter les patients aux medecins
-4. Afficher les medecins
-5. Terminer une consultation
-0. Quitter
-
-Votre choix :
-```
-
-### Input validation
-
-Reject:
-
--   Severity outside `1`--`5`.
--   Invalid times such as `25:70`.
--   Empty names.
--   Invalid menu selections.
--   Invalid doctor IDs.
--   More doctors than `MAX_MEDECINS`.
-
-Read arrival time as `HH:MM`, validate hours and minutes, then convert
-it to minutes since midnight. Example: `09:05` becomes `545`.
-
-Use line-based input (`fgets`) consistently so invalid input does not
-remain in the input buffer. Keep input validation separate from the
-patient-ordering and allocation algorithms.
-
-### Independent start and fixture
-
-You depend on the other modules for the final executable, but you can
-start immediately.
-
-Use the supplied stubs in `tests/stubs/Marwa_app_stubs.c`. They cover:
-
--   `insererPatientPrioritaire`
--   `afficherFilePatients`
--   `detruireFilePatients`
--   `affecterPatients`
--   `terminerConsultation`
--   `afficherMedecins`
-
-Use them to compile and test the menu. Replace them with the real
-modules during integration. Keep stubs in a separate test-only location;
-never link them into the final application.
-
-### Done means
-
--   The menu works.
--   Invalid input is rejected safely.
--   Menu actions call the correct module functions.
--   The application compiles from a clean checkout.
--   The program destroys the waiting list before exiting.
--   The README explains how to compile and run the program.
--   Marwa can explain how data moves from input to the relevant module.
-
-### First-block plan
-
--   15 min: review Chapter 0 and relevant TD-TP1 material.
--   20 min: design the menu and input functions.
--   35 min: implement the menu using stubs.
--   20 min: compile and test invalid inputs.
-
-------------------------------------------------------------------------
-
-## 7. Integration plan
-
-Integrate in this order. Do not merge all three implementations
-simultaneously.
-
-1.  **All three --- shared contracts:** Agree on `hospital_types.h`,
-    `Mohamed_file_patients.h`, `Nassime_medecins.h`, field names, function signatures,
-    `Marwa_saisie.h`, and return-value conventions. These headers are in the baseline.
-2.  **Mohamed --- patient list:** Merge the linked-list implementation
-    and its unit tests.
-3.  **Nassime --- doctor allocation:** Merge doctor management and
-    allocation. Verify against Mohamed's real queue and keep the fixture for unit tests.
-4.  **Marwa --- application:** Merge the menu, input validation, and
-    build configuration. Use `make app` to link only production modules.
-5.  **All three --- verification:** Run unit tests, integration tests,
-    and the complete demonstration scenario.
-
-![Nassime’s doctor assignment module uses a simulated queue for independent tests and Mohamed’s real queue in the final application.](docs/diagrams/06-doctor-builds.png)
-
-### Minimal Git workflow
-
-Use one repository and one feature branch per person:
-
-  Person    Branch
-  --------- -----------------------------
-  Mohamed   `feature/patient-queue`
-  Nassime   `feature/doctor-assignment`
-  Marwa     `feature/console-app`
-
-Follow [Start here](docs/START_HERE.md) to track your existing branch,
-run your checks and submit a pull request against `main`.
-
-Marwa coordinates the final application integration because she owns
-`Marwa_main.c` and the build configuration. No one should silently change
-another person's module to resolve an interface mismatch; discuss and
-fix the contract together.
-
-------------------------------------------------------------------------
-
-## 8. End-to-end demonstration
-
-Use this exact scenario for the first integrated demo.
-
-### Initial doctors
-
-  ID   Doctor    Status
-  ---- --------- -----------
-  1    Amal      Available
-  2    Yassine   Available
-
-### Register patients
-
-  ID   Patient     Severity Arrival
-  ---- --------- ---------- ---------
-  1    Sara               2 09:10
-  2    Youssef            1 09:25
-  3    Imane              2 09:05
-  4    Adam               2 09:05
-
-### Step A --- display waiting list
-
-Expected order:
-
-    Order Patient     Severity Arrival
-  ------- --------- ---------- ---------
-        1 Youssef            1 09:25
-        2 Imane              2 09:05
-        3 Adam               2 09:05
-        4 Sara               2 09:10
-
-Youssef is first despite arriving later because severity takes
-precedence. Imane is before Adam because their severity and arrival time
-are equal, and Imane has the lower patient ID.
-
-### Step B --- allocate patients
-
-![Amal takes Youssef and Yassine takes Imane. Adam and Sara remain in the waiting list.](docs/diagrams/03-affectation.png)
-
-Expected:
-
-  Doctor    Assigned patient   Status
-  --------- ------------------ ----------
-  Amal      Youssef            Occupied
-  Yassine   Imane              Occupied
-
-Waiting list:
-
-``` text
-1. Adam
-2. Sara
-```
-
-### Step C --- complete Amal's consultation
-
-Amal becomes available. Run allocation again.
-
-Expected:
-
-  Doctor    Assigned patient   Status
-  --------- ------------------ ----------
-  Amal      Adam               Occupied
-  Yassine   Imane              Occupied
-
-Waiting list:
-
-``` text
-1. Sara
-```
-
-This demo checks priority ordering, both tie-breakers, linked-list
-insertion/removal, doctor availability, assignment, consultation
-completion, and reassignment.
-
-------------------------------------------------------------------------
-
-## 9. Five-minute teach-back
-
-After integration, each person gets five minutes to teach the other two.
-Each presentation must include one concept, one traced example, and one
-bug caught by a test.
-
-### Mohamed --- linked lists
-
--   **Explain:** What is a singly linked list, and how does sorted
-    insertion work?
--   **Trace:** Insert three patients manually and draw the pointers
-    after every insertion.
--   **Show a bug:** A test that catches incorrect ordering when severity
-    and arrival times differ.
-
-### Nassime --- doctor allocation
-
--   **Explain:** How does the program find available doctors and assign
-    patients?
--   **Trace:** Two doctors and three waiting patients. Show each
-    assignment.
--   **Show a bug:** A test that prevents a busy doctor from receiving
-    another patient.
-
-### Marwa --- interface and validation
-
--   **Explain:** How do the modules communicate, and why is input
-    validation separate from business logic?
--   **Trace:** Enter a patient arriving at `09:05` and follow the data
-    through the application.
--   **Show a bug:** A test that rejects an invalid arrival time such as
-    `25:70`.
-
-The goal is for all three students to understand the complete
-application, not only their own files.
-
-------------------------------------------------------------------------
-
-## 10. Deliberately out of scope
-
-To keep the project small and explainable, do not implement:
-
--   Binary heaps or advanced priority queues.
--   Binary search trees.
--   Hash tables.
--   Dynamic programming.
--   Recursive algorithms.
--   File or database persistence.
--   Medical diagnosis or real clinical triage.
--   A graphical interface.
-
-The selected structures and algorithms are sufficient for the
-professor's brief.
-
-------------------------------------------------------------------------
-
-## 11. Course references and verification notes
-
-Use the team’s private course folder for Chapter 0, Chapters 3 and 4,
-the linked-list memo, TD-TP1 through TD-TP3 and the project brief.
-Keep course files and sharing links out of Git.
-
-**Verification limitation:** A separate full file named
-`ID1_SD_Chapitre_5.pdf` or `ID1_SD_Chapitre_6.pdf` was not located. The
-linked-list design is grounded in the available Ch5 linked-list memo and
-TD/TP material; do not claim that a missing chapter was verified. Before
-citing a specific TD exercise number in a report, check that number
-directly against the corresponding PDF.
-
-------------------------------------------------------------------------
-
-## 12. First action
-
-Follow [Start here](docs/START_HERE.md) for SSH checkout, file ownership
-and independent checks. Review Section 3 and `include/Marwa_saisie.h` together
-before implementation. Source files and student tests are intentional TODOs.
+1. Saisir Amal (1) et Yassine (2). À 09:05, Imane (ID 1, G2) et Adam (ID 2, G2) sont affectés immédiatement, dans cet ordre.
+2. Sara (ID 3, G2) attend dès 09:10. Youssef (ID 4, G1) arrive à 09:25 et passe devant elle.
+3. À 09:30, Amal termine avec Imane et reçoit Youssef. Rechercher Sara par ID puis la passer en G1 à 09:30. Elle attend toujours depuis 09:10.
+4. Vérifier une fiche terminée, deux consultations en cours et une attente. Imane a attendu 0 minute et sa consultation a duré 25 minutes. Exporter vers `data/historique.csv`.
+
+**Files seules.** Sans médecin ni affectation, insérer les quatre arrivées initiales. Avant toute extraction et sans réévaluation, l'ordre est Youssef, Imane, Adam, Sara (4, 1, 2, 3).
+
+## Collaboration Git
+
+Accès SSH requis. Pour une première copie, utiliser `git clone git@github.com:bbenrachid/EmergencyManagement.git` puis `cd EmergencyManagement`. Sinon conserver la copie existante.
+
+1. Vérifier `git status -sb`. Sauvegarder le travail local avant de changer de branche. Choisir **une** ligne selon le guide.
+   ```sh
+   branche=feature/patient-queue       # Mohamed
+   branche=feature/doctor-assignment   # Nassime
+   branche=feature/console-app         # Marwa
+   ```
+2. Intégrer le socle sur sa branche existante. En cas de conflit, se concerter avant de poursuivre.
+   ```sh
+   git fetch origin
+   git switch "$branche"
+   git merge --ff-only "origin/$branche"
+   git merge origin/main
+   make check-scaffold
+   ```
+3. Écrire ses fonctions et exécuter les commandes de son guide. Vérifier `git diff`. Exemple pour une modification de source sur sa branche.
+   ```sh
+   git add -p -- src/
+   git diff --cached
+   git commit -m "Compléter le module"
+   git push origin "$branche"
+   ```
+4. Sur GitHub, ouvrir une demande de fusion de sa branche vers `main`. Indiquer les essais exécutés et demander une relecture.
+
+## Repères du cours
+
+Ch. 0, bases du C · 2, récursivité et tri fusion facultatif · 3, complexité · 4, tri et recherche · 5, listes chaînées · 6, files · 8, fichiers · 9, hachage.
+
+Le mémo sur les listes et les TD-TP restent dans le dossier privé du cours. Pistes du TD-TP3 à confirmer sur le PDF avant citation : exercices 10, 13 et 15 pour les listes, 8 pour le tri fusion. Les supports originaux ne sont pas dans ce dépôt.

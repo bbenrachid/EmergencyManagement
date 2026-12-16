@@ -1,32 +1,51 @@
+#include <assert.h>
 #include <stddef.h>
 #include "Nassime_queue_fixture.h"
+#include "Mohamed_file_patients.h"
+#if ETAPE == 2
+#include "Mohamed_hachage.h"
+#include "Marwa_historique.h"
+#endif
 
-/* TEST ONLY. Not a linked list and not a production queue. */
-static const Patient fixture[] = {
-    {2, "P2", 1, 565},
-    {3, "P3", 2, 545},
-    {4, "P4", 2, 545}
-};
-static int cursor;
-static int total;
+/* Tests de Nassime uniquement. Réponses imposées par le scénario. */
+Scenario scenario;
 
-void queue_fixture_reset(FilePatients *file, int count)
+Patient *extrairePrioritaire(FilePrioritaire *files)
 {
-    cursor = 0;
-    total = count < 0 ? 0 : (count > 3 ? 3 : count);
-    file->tete = NULL; /* Fake fixture; never traverse this as a real list. */
-    file->taille = total;
+    if (!files->total) return NULL;
+    assert(scenario.position < 2 && scenario.ordre[scenario.position]);
+    --files->total;
+    return scenario.ordre[scenario.position++];
 }
 
-int queue_fixture_remaining(void)
+#if ETAPE == 2
+Patient *rechercherPatient(const TableHachage *index, int id)
 {
-    return total - cursor;
+    (void)index;
+    return scenario.connu && scenario.connu->id == id ? scenario.connu : NULL;
 }
 
-int defilerPatient(FilePatients *file, Patient *patient)
+void retirerPatient(FilePrioritaire *files, Patient *patient)
 {
-    if (file == NULL || patient == NULL || cursor >= total) return 0;
-    *patient = fixture[cursor++];
-    file->taille = total - cursor;
+    assert(patient == scenario.connu && files->total == 1);
+    scenario.ancienne_gravite = patient->gravite;
+    files->total = 0;
+}
+
+int insererPatient(FilePrioritaire *files, Patient *patient)
+{
+    assert(patient == scenario.connu && !files->total);
+    scenario.insere = patient;
+    files->total = 1;
     return 1;
 }
+
+int ajouterConsultation(Consultation **historique, const Consultation *fiche)
+{
+    (void)historique;
+    ++scenario.appels;
+    if (!scenario.historique_accepte) return 0;
+    scenario.copie = *fiche;
+    return 1;
+}
+#endif

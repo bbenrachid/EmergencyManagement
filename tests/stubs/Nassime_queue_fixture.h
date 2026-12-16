@@ -1,8 +1,19 @@
-#ifndef QUEUE_FIXTURE_H
-#define QUEUE_FIXTURE_H
-#include "Mohamed_file_patients.h"
+#ifndef NASSIME_QUEUE_FIXTURE_H
+#define NASSIME_QUEUE_FIXTURE_H
 
-/* Test only: the fixture owns a fixed sequence of three fake patients. */
-void queue_fixture_reset(FilePatients *file, int count);
-int queue_fixture_remaining(void);
+#include "hospital_types.h"
+
+/* Tests seuls. Réponses déjà ordonnées, aucune liste réelle. */
+typedef struct {
+    Patient *ordre[2];
+    int position;
+    Patient *connu;
+    Patient *insere;
+    int ancienne_gravite;
+    int historique_accepte;
+    int appels;
+    Consultation copie;
+} Scenario;
+
+extern Scenario scenario;
 #endif

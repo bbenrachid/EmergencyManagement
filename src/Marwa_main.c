@@ -1,6 +1,11 @@
+#include "Marwa_saisie.h"
 #include "Mohamed_file_patients.h"
 #include "Nassime_medecins.h"
-#include "Marwa_saisie.h"
+#if ETAPE == 2
+#include "Mohamed_hachage.h"
+#include "Marwa_historique.h"
+#endif
 
-/* Marwa: implement main(), initialization, menu and safe cleanup.
- * Assign unique patient IDs in registration order. */
+/* Marwa — TODO initialiserHopital, fermerHopital, gererMenu et int main(void).
+ * Prévoir la fin de saisie au démarrage, les choix hors étape et l'affectation
+ * après inscription réussie. Ne pas avancer l'heure sur un refus. */

@@ -1,20 +1,21 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "Marwa_saisie.h"
 
 #define LIGNE_MAX 128
 
-static int lireLigne(const char *invite, char ligne[LIGNE_MAX])
+int lireLigne(const char *invite, char ligne[LIGNE_MAX])
 {
     printf("%s : ", invite);
-    fflush(stdout);
 
     if (fgets(ligne, LIGNE_MAX, stdin) == NULL)
-        exit(0);
+        return -1;
 
-    char *fin = strchr(ligne, '\n');
-    if (fin == NULL) {
+    int i = 0;
+    while (ligne[i] != '\0' && ligne[i] != '\n')
+        i++;
+
+    if (ligne[i] == '\0' && !feof(stdin)) {
         int c = getchar();
         while (c != '\n' && c != EOF)
             c = getchar();
@@ -22,27 +23,26 @@ static int lireLigne(const char *invite, char ligne[LIGNE_MAX])
         return 0;
     }
 
-    if (fin != NULL)
-        *fin = '\0';
+    ligne[i] = '\0';
 
-    size_t longueur = strlen(ligne);
+    int longueur = strlen(ligne);
     if (longueur > 0 && ligne[longueur - 1] == '\r')
         ligne[longueur - 1] = '\0';
 
     return 1;
 }
 
-static int estEspace(char c)
+int estEspace(char c)
 {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+    return c == ' ' || c == '\t';
 }
 
-static int estChiffre(char c)
+int estChiffre(char c)
 {
     return c >= '0' && c <= '9';
 }
 
-static int estBlanc(const char *texte)
+int estBlanc(const char *texte)
 {
     for (int i = 0; texte[i] != '\0'; i++) {
         if (!estEspace(texte[i]))
@@ -51,21 +51,49 @@ static int estBlanc(const char *texte)
     return 1;
 }
 
+int convertirEntier(const char *texte, int *nombre)
+{
+    int i = 0;
+    int resultat = 0;
+
+    while (estEspace(texte[i]))
+        i++;
+
+    if (!estChiffre(texte[i]))
+        return 0;
+
+    int nb_chiffres = 0;
+    while (estChiffre(texte[i])) {
+        resultat = resultat * 10 + (texte[i] - '0');
+        nb_chiffres++;
+        if (nb_chiffres > 6)
+            return 0;
+        i++;
+    }
+
+    while (estEspace(texte[i]))
+        i++;
+
+    if (texte[i] != '\0')
+        return 0;
+
+    *nombre = resultat;
+    return 1;
+}
+
 int lireEntier(const char *invite, int min, int max, int *valeur)
 {
     char ligne[LIGNE_MAX];
 
     while (1) {
-        if (!lireLigne(invite, ligne))
+        int lu = lireLigne(invite, ligne);
+        if (lu == -1)
+            return 0;
+        if (lu == 0)
             continue;
 
-        char *fin;
-        long nombre = strtol(ligne, &fin, 10);
-
-        while (estEspace(*fin))
-            fin++;
-
-        if (fin == ligne || *fin != '\0') {
+        int nombre;
+        if (!convertirEntier(ligne, &nombre)) {
             printf("Entrez un nombre entier.\n");
             continue;
         }
@@ -74,7 +102,7 @@ int lireEntier(const char *invite, int min, int max, int *valeur)
             continue;
         }
 
-        *valeur = (int)nombre;
+        *valeur = nombre;
         return 1;
     }
 }
@@ -82,8 +110,12 @@ int lireEntier(const char *invite, int min, int max, int *valeur)
 int lireNom(const char *invite, char nom[NOM_MAX])
 {
     char ligne[LIGNE_MAX];
+
     while (1) {
-        if (!lireLigne(invite, ligne))
+        int lu = lireLigne(invite, ligne);
+        if (lu == -1)
+            return 0;
+        if (lu == 0)
             continue;
 
         if (estBlanc(ligne)) {
@@ -102,7 +134,7 @@ int lireNom(const char *invite, char nom[NOM_MAX])
 
 int convertirHeure(const char *texte, int *minutes)
 {
-    if (texte == NULL || strlen(texte) != 5 || texte[2] != ':')
+    if (strlen(texte) != 5 || texte[2] != ':')
         return 0;
     if (!estChiffre(texte[0]) || !estChiffre(texte[1]) ||
         !estChiffre(texte[3]) || !estChiffre(texte[4]))
@@ -122,7 +154,10 @@ int lireHeure(const char *invite, int minimum, int *minutes)
     char ligne[LIGNE_MAX];
 
     while (1) {
-        if (!lireLigne(invite, ligne))
+        int lu = lireLigne(invite, ligne);
+        if (lu == -1)
+            return 0;
+        if (lu == 0)
             continue;
 
         int resultat;
@@ -143,14 +178,26 @@ int lireHeure(const char *invite, int minimum, int *minutes)
 
 int saisirPatient(int minimum, SaisiePatient *saisie)
 {
-    lireNom("Nom du patient", saisie->nom);
-    lireEntier("Gravité (1 = urgent, 5 = léger)", 1, NB_GRAVITES, &saisie->gravite);
-    lireHeure("Heure d'arrivée (HH:MM)", minimum, &saisie->heure_arrivee);
+    SaisiePatient tmp;
+
+    if (!lireNom("Nom du patient", tmp.nom))
+        return 0;
+    if (!lireEntier("Gravité (1 = urgent, 5 = léger)", 1, NB_GRAVITES, &tmp.gravite))
+        return 0;
+    if (!lireHeure("Heure d'arrivée (HH:MM)", minimum, &tmp.heure_arrivee))
+        return 0;
+
+    *saisie = tmp;
     return 1;
 }
 
 int saisirMedecin(char nom[NOM_MAX])
 {
-    lireNom("Nom du médecin", nom);
+    char tmp[NOM_MAX];
+
+    if (!lireNom("Nom du médecin", tmp))
+        return 0;
+
+    strcpy(nom, tmp);
     return 1;
 }

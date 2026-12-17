@@ -1,4 +1,3 @@
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,10 +34,20 @@ static int lireLigne(const char *invite, char ligne[LIGNE_MAX])
     return 1;
 }
 
+static int estEspace(char c)
+{
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+}
+
+static int estChiffre(char c)
+{
+    return c >= '0' && c <= '9';
+}
+
 static int estBlanc(const char *texte)
 {
     for (int i = 0; texte[i] != '\0'; i++) {
-        if (!isspace((unsigned char)texte[i]))
+        if (!estEspace(texte[i]))
             return 0;
     }
     return 1;
@@ -58,7 +67,7 @@ int lireEntier(const char *invite, int min, int max, int *valeur)
         char *fin;
         long nombre = strtol(ligne, &fin, 10);
 
-        while (isspace((unsigned char)*fin))
+        while (estEspace(*fin))
             fin++;
 
         if (fin == ligne || *fin != '\0') {
@@ -103,8 +112,8 @@ int convertirHeure(const char *texte, int *minutes)
 {
     if (texte == NULL || strlen(texte) != 5 || texte[2] != ':')
         return 0;
-    if (!isdigit((unsigned char)texte[0]) || !isdigit((unsigned char)texte[1]) ||
-        !isdigit((unsigned char)texte[3]) || !isdigit((unsigned char)texte[4]))
+    if (!estChiffre(texte[0]) || !estChiffre(texte[1]) ||
+        !estChiffre(texte[3]) || !estChiffre(texte[4]))
         return 0;
 
     int heures = (texte[0] - '0') * 10 + (texte[1] - '0');

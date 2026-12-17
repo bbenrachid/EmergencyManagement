@@ -1,6 +1,7 @@
 #include "Mohamed_file_patients.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #if ETAPE == 2
 #include "Mohamed_hachage.h"
 #endif
@@ -180,19 +181,82 @@ void retirerPatient(FilePrioritaire *files, Patient *p)
         f->tete = p->suivant;
     }
     p->suivant = NULL;
-    p->precedent = NULL;
+    p->precedent = NULL; /*isoler le patient*/
     f->taille--;
     files->total--;
 }
-Patient extrairePrioritaire(FilePrioritaire *files)
+Patient *extrairePrioritaire(FilePrioritaire *files)
 {
+    Patient *p;
     for (int i = 0; i < NB_GRAVITES; i++)
     {
+        File *f = &files->niveaux[i];
+        if (f->tete != NULL)
+        {
+            p = f->tete;
+            retirerPatient(files, p);
+            return p;
         }
+    }
+    return NULL;
 }
 
-/* Mohamed — TODO  afficherFiles. Check
- * empty queues, links and totals. TODO insererPatient in O(1) for normal
- * arrivals and O(n) worst case. TODO retirerPatient and extrairePrioritaire in
- * O(1), including the last patient. TODO enregistrerPatient and
- * detruirePatients according to ETAPE. Avoid leaks on failure. */
+Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie) //
+{
+    if (h == NULL || saisie == NULL)
+    {
+        return NULL;
+    }
+    if (saisie->nom[0] == '\0')
+    {
+        return NULL;
+    }
+    if (saisie->gravite > NB_GRAVITES || saisie->gravite < 1)
+    {
+        return NULL;
+    }
+    if (saisie->heure_arrivee < 0 || saisie->heure_arrivee > 1439)
+    {
+        return NULL;
+    }
+    if (saisie->heure_arrivee < h->heure_actuelle)
+    {
+        return NULL;
+    }
+    Patient *p = malloc(sizeof(Patient));
+    if (p == NULL)
+    {
+        return NULL;
+    }
+    p->id = h->prochain_id;
+    strcpy(p->nom, saisie->nom);
+    p->gravite = saisie->gravite;
+    p->heure_arrivee = saisie->heure_arrivee;
+    p->etat = EN_ATTENTE;
+    p->precedent = NULL;
+    p->suivant = NULL;
+    if (insererPatient(&h->file, p) == 0)
+    {
+        free(p);
+        return NULL;
+    }
+    h->prochain_id++;
+    h->heure_actuelle = p->heure_arrivee;
+    return p;
+}
+void detruirePatients(Hopital *h)
+{
+    Patient *p;
+    while ((p = extrairePrioritaire(&h->file)) != NULL) // destruction des patients dans la file
+    {
+        free(p);
+    }
+    for (int i = 0; i < h->nb_medecins; i++) // destruction des patients chez les medecins
+    {
+        Medecin *m = &h->medecins[i];
+
+        free(m->patient_actuel);
+        m->patient_actuel = NULL;
+        m->disponible = 1;
+    }
+}

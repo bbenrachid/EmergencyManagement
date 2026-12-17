@@ -1,5 +1,4 @@
 #include <ctype.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,13 +56,12 @@ int lireEntier(const char *invite, int min, int max, int *valeur)
             continue;
 
         char *fin;
-        errno = 0;
         long nombre = strtol(ligne, &fin, 10);
 
         while (isspace((unsigned char)*fin))
             fin++;
 
-        if (fin == ligne || *fin != '\0' || errno == ERANGE) {
+        if (fin == ligne || *fin != '\0') {
             printf("Entrez un nombre entier.\n");
             continue;
         }

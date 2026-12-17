@@ -10,13 +10,11 @@ static int lireLigne(const char *invite, char ligne[LIGNE_MAX])
     printf("%s : ", invite);
     fflush(stdout);
 
-    if (fgets(ligne, LIGNE_MAX, stdin) == NULL) {
-        printf("\nFin de la saisie.\n");
-        return -1;
-    }
+    if (fgets(ligne, LIGNE_MAX, stdin) == NULL)
+        exit(0);
 
     char *fin = strchr(ligne, '\n');
-    if (fin == NULL && !feof(stdin)) {
+    if (fin == NULL) {
         int c = getchar();
         while (c != '\n' && c != EOF)
             c = getchar();
@@ -58,10 +56,7 @@ int lireEntier(const char *invite, int min, int max, int *valeur)
     char ligne[LIGNE_MAX];
 
     while (1) {
-        int lu = lireLigne(invite, ligne);
-        if (lu == -1)
-            return 0;
-        if (lu == 0)
+        if (!lireLigne(invite, ligne))
             continue;
 
         char *fin;
@@ -88,10 +83,7 @@ int lireNom(const char *invite, char nom[NOM_MAX])
 {
     char ligne[LIGNE_MAX];
     while (1) {
-        int lu = lireLigne(invite, ligne);
-        if (lu == -1)
-            return 0;
-        if (lu == 0)
+        if (!lireLigne(invite, ligne))
             continue;
 
         if (estBlanc(ligne)) {
@@ -130,10 +122,7 @@ int lireHeure(const char *invite, int minimum, int *minutes)
     char ligne[LIGNE_MAX];
 
     while (1) {
-        int lu = lireLigne(invite, ligne);
-        if (lu == -1)
-            return 0;
-        if (lu == 0)
+        if (!lireLigne(invite, ligne))
             continue;
 
         int resultat;
@@ -154,26 +143,14 @@ int lireHeure(const char *invite, int minimum, int *minutes)
 
 int saisirPatient(int minimum, SaisiePatient *saisie)
 {
-    SaisiePatient tmp;
-
-    if (!lireNom("Nom du patient", tmp.nom))
-        return 0;
-    if (!lireEntier("Gravité (1 = urgent, 5 = léger)", 1, NB_GRAVITES, &tmp.gravite))
-        return 0;
-    if (!lireHeure("Heure d'arrivée (HH:MM)", minimum, &tmp.heure_arrivee))
-        return 0;
-
-    *saisie = tmp;
+    lireNom("Nom du patient", saisie->nom);
+    lireEntier("Gravité (1 = urgent, 5 = léger)", 1, NB_GRAVITES, &saisie->gravite);
+    lireHeure("Heure d'arrivée (HH:MM)", minimum, &saisie->heure_arrivee);
     return 1;
 }
 
 int saisirMedecin(char nom[NOM_MAX])
 {
-    char tmp[NOM_MAX];
-
-    if (!lireNom("Nom du médecin", tmp))
-        return 0;
-
-    strcpy(nom, tmp);
+    lireNom("Nom du médecin", nom);
     return 1;
 }

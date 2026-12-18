@@ -1,87 +1,81 @@
 # EmergencyManagement
 
-ENSA Al Hoceima · ID-1 Data Engineering · Advanced Data Structures and Algorithms · C11
+ENSA Al Hoceima · ID-1 Data Engineering · Structures de données et algorithmes avancés · C11
 
-**Professor’s brief, translated from French**
+> Classer les patients par gravité et heure d’arrivée, puis les affecter aux médecins disponibles.
 
-> Order patients by severity and arrival time, then assign available doctors.
+La simulation couvre une journée avec des données fictives. Chaque membre doit pouvoir expliquer l’ordre de prise en charge, le coût des opérations et la gestion de la mémoire.
 
-**Team design**
+## Répartition des tâches
 
-This educational simulation covers one day and uses fictional data. Each student should be able to explain the order of care, the cost of each operation and who owns each allocation.
-
-**Current status**
-
-Shared types, contracts, build checks, test cases and test doubles are ready. Students still need to implement the functions in `src/`. Start with `make check-scaffold` to check the setup. Functional tests require the student implementations.
-
-## Stages and completion criteria
-
-| Stage | Ready when |
-|---|---|
-| 1 · Required foundation | `make ETAPE=1 test app` succeeds. The console registers doctors at startup, assigns patient IDs and displays queues and doctors. Assignment and completion respect the manual clock. Invalid input leaves state unchanged. Shutdown frees all allocations. |
-| 2 · Required extensions | `make test app` succeeds. The demo verifies lookup in all three states, reassessment, history, statistics and CSV export. Failed operations leave no partial changes. |
-| 3 · Optional extensions | After both required stages, verify each chosen extension with a reproducible example and rerun existing tests. Options are merge sort for waiting times, prolonged-wait alerts and full state save and restore. |
-
-Use the console and the C standard library. The scope excludes automatic full-day simulation, doctor absences, advanced scheduling, heaps, search trees, dynamic programming, hash table resizing, benchmarks, databases and graphical interfaces.
-
-## Repository and ownership
-
-[Shared types](include/hospital_types.h) are independent of student modules. Each header in `include/` defines the inputs and outputs for its counterpart in `src/`. Marwa owns the entry point. Assertions and scenarios live in `tests/`, test doubles in `tests/stubs/`, build outputs in `build/` and exported data in `data/`.
-
-| Guide and branch | Responsibilities | Dependencies |
+| Guide et branche | Responsabilités | Sources dans `src/` |
 |---|---|---|
-| [Mohamed](docs/Mohamed_TASKS.md) · `feature/patient-queue` | Registration, queues and hash index | Shared types |
-| [Nassime](docs/Nassime_TASKS.md) · `feature/doctor-assignment` | Doctors, assignment, completion and reassessment | Queues, then index and history |
-| [Marwa](docs/Marwa_TASKS.md) · `feature/console-app` | Console, startup, shutdown, history, statistics and export | Console uses both other modules. History can be tested independently. |
+| [Mohamed](docs/Mohamed_TASKS.md) · `feature/patient-queue` | Inscription, files de priorité des patients et table de hachage | `Mohamed_file_patients.c`, `Mohamed_hachage.c` |
+| [Nassime](docs/Nassime_TASKS.md) · `feature/doctor-assignment` | Gestion des médecins, affectation, fin de consultation, réévaluation et fonction principale | `Nassime_medecins.c`, `Nassime_main.c` |
+| [Marwa](docs/Marwa_TASKS.md) · `feature/console-app` | Saisie et validation des données, historique des consultations, statistiques et export CSV | `Marwa_saisie.c`, `Marwa_historique.c` |
 
-Individual filenames start with the owner’s first name followed by `_`. Agree on shared contract changes as a team. The C interfaces and individual task guides use French.
+Les [types communs](include/hospital_types.h) sont indépendants des modules. Les en-têtes dans `include/` précisent les entrées et sorties. [Marwa_saisie.h](include/Marwa_saisie.h) déclare aussi les fonctions de démarrage, de menu et de fermeture de Nassime. Le programme principal coordonne les trois modules. Les médecins utilisent les files puis, à l’étape 2, l’index et l’historique. L’historique se teste séparément.
 
-## Shared rules
+Les fichiers individuels portent le prénom du responsable suivi de `_`. Toute modification des contrats communs se décide en équipe. Les assertions et scénarios figurent dans `tests/`, les doublures dans `tests/stubs/`, les exécutables dans `build/` et les exports dans `data/`.
 
-- **Time.** The manual clock starts at 00:00. Each registration, completion or reassessment supplies an HH:MM time, stored as 0–1439 minutes since midnight. Events may share a time. Reject earlier times. Only accepted events update the clock. Viewing and exporting leave it unchanged.
-- **Priority.** Sort by ascending severity number, arrival time and ID. G1 has the highest priority and G5 the lowest. IDs start at 1 and increase with each successful registration. Each waiting patient belongs to exactly one queue at index `gravite - 1`.
-- **Queues.** Five ordered doubly linked queues behave as FIFO queues for normal chronological arrivals. Check both arrival time and ID before appending directly. Reassessment preserves arrival time and may require insertion at the head or in the middle. Extract in G1–G5 order. Keep head, tail, size and total consistent. Empty queues have two NULL endpoints. Detached patients have two NULL links.
-- **Doctors.** Register 1–10 interchangeable doctors at startup in ascending ID order. After successful registration, the console calls `affecterPatients`. Nassime’s module calls it after successful completion or reassessment. Consultations start at the current time. Never interrupt an active consultation or replace its patient. Only waiting patients can change severity.
-- **Index.** Use 101 fixed buckets and `id % TAILLE_HACHAGE`. Resolve collisions by external chaining with links independent of queue links. Reject duplicate IDs. The same patient remains searchable during and after consultation.
+## Étapes et critères de réussite
 
-## Memory ownership and failures
+La fonction principale et la table de hachage restent à implémenter. Leur absence empêche respectivement de lier les applications et les tests qui utilisent l’index.
 
-Marwa initializes a fresh `Hopital` and the modules active in the current stage. Mohamed allocates each patient once. If registration fails, leave no partial record and preserve the next ID and time. Extraction detaches without freeing. The console borrows patient pointers.
+1. **Socle obligatoire.** Réussir `make ETAPE=1 test app`. Saisir les médecins au démarrage, attribuer les identifiants des patients, afficher les files et les médecins. Respecter l’horloge manuelle lors des affectations et fins de consultation. Une saisie invalide laisse l’état intact. Libérer toute la mémoire à la fermeture.
+2. **Extensions obligatoires.** Réussir `make test app`. Démontrer la recherche dans les trois états, la réévaluation, l’historique, les statistiques et l’export CSV. Un échec ne laisse aucune modification partielle.
+3. **Extensions facultatives.** Après les deux étapes obligatoires, vérifier chaque option par un exemple reproductible et relancer les tests. Les options sont le tri fusion des attentes, les alertes d’attente prolongée et la sauvegarde avec restauration complète.
 
-**Stage 1.** The queue owns a waiting patient. Ownership transfers to the doctor on assignment. On successful completion, Nassime clears the doctor’s reference and frees the patient. At shutdown, Marwa calls `detruirePatients` to free each remaining waiting or active patient exactly once.
+Utiliser la console et la bibliothèque standard C. Le projet exclut la simulation automatique d’une journée, les absences, la planification avancée, les tas, les arbres de recherche, la programmation dynamique, le redimensionnement de la table, les bancs d’essai, les bases de données et les interfaces graphiques.
 
-**Stage 2.** Mohamed is responsible for the allocation until `ajouterIndex` succeeds. The index then owns the patient exclusively. Queues and doctors borrow the same address. Completion leaves the record in state `TERMINE`. History owns separate nodes containing copied values. If history insertion fails, preserve the active consultation, clock, queue and counters. At shutdown, `detruirePatients` clears references and calls `detruireIndex` once. Marwa also calls `detruireHistorique`.
+## Règles communes
 
-## Complexity
+- L’horloge démarre à 00:00. Chaque inscription, fin de consultation ou réévaluation fournit une heure HH:MM, stockée en minutes depuis minuit (0 à 1439). Accepter les heures identiques et refuser les retours en arrière. Seuls les événements acceptés modifient l’heure. La consultation des données et l’export la préservent.
+- Trier par gravité croissante (G1 prioritaire, G5 en dernier), puis par arrivée et identifiant. Les identifiants commencent à 1 et progressent à chaque inscription réussie. Chaque patient en attente appartient à une seule file d’indice `gravite - 1`.
+- Les cinq files doublement chaînées suivent l’ordre FIFO pour les arrivées chronologiques. Vérifier heure et identifiant avant un ajout direct en queue. La réévaluation conserve l’arrivée et peut imposer une insertion en tête ou au milieu. Extraire de G1 à G5. Maintenir tête, queue, taille et total cohérents. Les deux extrémités d’une file vide et les deux liens d’un patient détaché valent `NULL`.
+- Saisir au démarrage 1 à 10 médecins interchangeables par identifiant croissant. Nassime appelle `affecterPatients` après chaque inscription, fin ou réévaluation réussie. Les consultations commencent à l’heure courante. Ne jamais interrompre une consultation ni remplacer son patient. Seuls les patients en attente peuvent changer de gravité.
+- Utiliser 101 cases fixes et `id % TAILLE_HACHAGE`. Résoudre les collisions par chaînage externe indépendant des files. Refuser les doublons. Le patient reste accessible pendant et après la consultation.
 
-Let n be the number of registered patients, d the number of doctors, k the number of completed consultations and α = n / 101. A single queue holds at most n patients.
+## Mémoire et échecs
 
-| Operation | Original sorted singly linked list | Revised design |
+Nassime initialise un nouvel `Hopital` et les modules actifs. Mohamed alloue chaque patient une fois. Une inscription refusée préserve le prochain identifiant et l’heure sans laisser de fiche partielle. L’extraction détache sans libérer. La console emprunte les pointeurs.
+
+**Étape 1.** La file possède le patient en attente puis transfère cette responsabilité au médecin. À la fin réussie, Nassime efface la référence du médecin et libère le patient. À la fermeture, il appelle `detruirePatients` pour libérer une seule fois chaque patient en attente ou en consultation.
+
+**Étape 2.** Mohamed gère l’allocation jusqu’au succès de `ajouterIndex`. L’index devient seul propriétaire. Files et médecins empruntent la même adresse. Le patient terminé reste dans l’état `TERMINE`. L’historique possède des nœuds distincts contenant des copies. Si l’ajout échoue, conserver la consultation active, l’heure, la file et les compteurs. À la fermeture, `detruirePatients` efface les références et appelle une fois `detruireIndex`. Nassime appelle aussi `detruireHistorique`.
+
+## Complexité
+
+Soient n patients inscrits, d médecins, k consultations terminées et α = n / 101. Une file contient au plus n patients.
+
+| Opération | Liste simple triée initiale | Architecture actuelle |
 |---|---|---|
-| Queue insertion | O(n) worst case | O(1) for chronological arrivals with increasing IDs, O(n) worst case for reinsertion |
-| Priority extraction | O(1) | O(1) because the five levels are fixed |
-| Remove a known member | O(n) without a known predecessor | O(1) using both links |
-| ID lookup | O(n) sequential scan | Expected O(1 + α) with reasonably distributed IDs, O(n) worst case |
+| Insertion | O(n) au pire | O(1) pour des arrivées chronologiques à identifiants croissants, O(n) au pire en réinsertion |
+| Extraction prioritaire | O(1) | O(1) avec cinq niveaux fixes |
+| Retrait d’un membre connu | O(n) sans prédécesseur connu | O(1) grâce aux deux liens |
+| Recherche par identifiant | O(n) | O(1 + α) en moyenne si les clés sont bien réparties, O(n) au pire |
 
-Expected lookup time stays constant only under controlled load. Queue insertion costs exclude the index duplicate check. Assignment costs O(d) because doctors are already ordered. History statistics cost O(k), counting patients by state costs O(101 + n) and scanning doctors costs O(d). Faster access requires an extra link per patient, hash nodes and more invariants to check.
+La recherche reste constante en moyenne si la charge reste maîtrisée. L’insertion exclut le contrôle des doublons dans l’index. L’affectation coûte O(d) car les médecins sont déjà ordonnés. Les statistiques de l’historique coûtent O(k), le décompte par état O(101 + n) et le parcours des médecins O(d). Ces accès exigent un lien supplémentaire par patient, des nœuds de hachage et davantage d’invariants à vérifier.
 
-## Build and test
+## Compilation et tests
 
-From the repository root with GCC and GNU Make, run `make help`, `make check-contracts` and `make check-scaffold`. These commands check signatures and syntax without running student algorithms. Use `check-queue`, `check-doctors` or `check-console` for one group.
+À la racine, avec GCC et GNU Make, lancer `make help`, `make check-contracts` et `make check-scaffold`. Ces vérifications portent sur les signatures et la syntaxe. Pour cibler un groupe, utiliser `check-queue`, `check-doctors` ou `check-console`.
 
-| Command after implementation | Expected result |
+| Commande | Objectif |
 |---|---|
-| `make ETAPE=1 test-queue test-doctors` | Foundation tests without hashing or history |
-| `make test-queue test-hash` | Queues, indexed registration and collisions |
-| `make test-doctors test-history` | Doctor tests with doubles and history tests with local fixtures |
-| `make ETAPE=1 app` or `make app` | Run `./build/EmergencyManagement` without test doubles |
-| `make test` then `make clean` | Run all four suites, then clean build outputs |
+| `make clean` | Nettoyer les produits de compilation |
+| `make ETAPE=1 test-queue test-doctors` | Tester le socle sans index ni historique |
+| `make test-queue test-hash` | Vérifier les files, l’inscription indexée et les collisions |
+| `make test-doctors test-history` | Tester les médecins avec doublures et l’historique avec données locales |
+| `make app-stub` | Compiler la console isolée |
+| `make ETAPE=1 app` ou `make app` | Compiler puis lancer `./build/EmergencyManagement` sans doublures |
+| `make test` | Exécuter les quatre suites |
 
-The default is `ETAPE=2`. Guard extension-only calls and definitions with `#if ETAPE == 2`. An undefined reference indicates a missing definition. After isolated tests, run the [integration scenario](tests/Marwa_test_integration.txt).
+Par défaut, `ETAPE=2`. Protéger les appels et définitions propres aux extensions par `#if ETAPE == 2`. Une référence indéfinie signale une définition manquante à l’édition des liens. Après les tests isolés, suivre la [recette d’intégration](tests/Marwa_test_integration.txt).
 
-## Console and demonstration
+## Console et démonstration
 
-Stage 1 offers choices 1–4 and 0. Stage 2 uses the full menu below. Keep these console labels in French.
+L’étape 1 propose les choix 1 à 4 et 0. L’étape 2 utilise le menu complet en français.
 
 ```text
 ============= EmergencyManagement =============
@@ -98,24 +92,24 @@ Stage 1 offers choices 1–4 and 0. Stage 2 uses the full menu below. Keep these
 ===============================================
 ```
 
-1. Register Amal (1) and Yassine (2). At 09:05, Imane (ID 1, G2) and Adam (ID 2, G2) are assigned immediately in that order.
-2. Sara (ID 3, G2) starts waiting at 09:10. Youssef (ID 4, G1) arrives at 09:25 and takes priority over her.
-3. At 09:30, Amal finishes with Imane and automatically receives Youssef. Find Sara by ID and reassess her as G1 at 09:30. Her original arrival remains 09:10.
-4. Verify one completed consultation, two active consultations and one waiting patient. Imane waited 0 minutes and her consultation lasted 25 minutes. Export to `data/historique.csv`.
+1. Enregistrer Amal (1) et Yassine (2). À 09:05, affecter immédiatement Imane (1, G2) puis Adam (2, G2).
+2. Sara (3, G2) attend depuis 09:10. Youssef (4, G1) arrive à 09:25 et passe devant elle.
+3. À 09:30, Amal termine avec Imane et reçoit automatiquement Youssef. Rechercher Sara par identifiant et la réévaluer en G1 à 09:30. Son arrivée reste fixée à 09:10.
+4. Vérifier une consultation terminée, deux en cours et un patient en attente. Imane a attendu 0 minute et sa consultation a duré 25 minutes. Exporter vers `data/historique.csv`.
 
-**Queue-only example.** Insert the same four arrivals without doctors, assignment or reassessment. Before any extraction, the order is Youssef, Imane, Adam, Sara (4, 1, 2, 3).
+Pour les files seules, insérer les quatre arrivées sans médecins, affectation ni réévaluation. Avant extraction, l’ordre attendu est Youssef, Imane, Adam, Sara (4, 1, 2, 3).
 
-## Git collaboration
+## Collaboration Git
 
-Use SSH. For a fresh checkout, run `git clone git@github.com:bbenrachid/EmergencyManagement.git` followed by `cd EmergencyManagement`. Otherwise, use your existing checkout.
+En SSH, cloner avec `git clone git@github.com:bbenrachid/EmergencyManagement.git` puis lancer `cd EmergencyManagement`, ou utiliser le dépôt local existant.
 
-1. Check `git status -sb` and save local work before switching branches. Run **only the line for your branch**.
+1. Vérifier `git status -sb` et sauvegarder le travail local. Exécuter uniquement la ligne correspondant à sa branche.
    ```sh
    branch=feature/patient-queue       # Mohamed
    branch=feature/doctor-assignment   # Nassime
    branch=feature/console-app         # Marwa
    ```
-2. Bring the shared foundation into your existing branch. Discuss conflicts with the team before continuing.
+2. Intégrer le socle commun et discuter des conflits en équipe.
    ```sh
    git fetch origin
    git switch "$branch"
@@ -123,17 +117,17 @@ Use SSH. For a fresh checkout, run `git clone git@github.com:bbenrachid/Emergenc
    git merge origin/main
    make check-scaffold
    ```
-3. Implement your functions and run the tests in your guide. Review `git diff`. For example, to commit changes to existing source files on your branch, run the following commands.
+3. Implémenter les fonctions, lancer les tests du guide et vérifier `git diff`. Pour les sources existantes, utiliser par exemple les commandes suivantes.
    ```sh
    git add -p -- src/
    git diff --cached
-   git commit -m "Complete module"
+   git commit -m "Compléter le module"
    git push origin "$branch"
    ```
-4. Open a GitHub pull request from your branch to `main`. List the tests you ran and request a review.
+4. Ouvrir une demande de fusion vers `main` sur GitHub, indiquer les tests exécutés et demander une relecture.
 
-## Course references
+## Références du cours
 
-Chapter 0 covers C fundamentals, 2 recursion and optional merge sort, 3 complexity, 4 sorting and searching, 5 linked lists, 6 queues, 8 files and 9 hash tables.
+Les chapitres couvrent les bases du C (0), la récursivité et le tri fusion facultatif (2), la complexité (3), le tri et la recherche (4), les listes chaînées (5), les files (6), les fichiers (8) et les tables de hachage (9).
 
-Keep the linked-list notes and TD-TP materials in the private course folder. Check the original TD-TP3 PDF before citing exercises 10, 13 and 15 for linked lists or 8 for merge sort. These references remain unverified because the original materials are outside this repository.
+Conserver les notes sur les listes et les TD-TP dans le dossier privé du cours. Vérifier le PDF original du TD-TP3 avant de citer les exercices 10, 13 et 15 sur les listes ou 8 sur le tri fusion. Ces références restent à confirmer car les supports sont hors du dépôt.

@@ -1,6 +1,6 @@
 # Mohamed — Files et index
 
-Branche `feature/patient-queue`. Tu fournis les opérations sur les patients. Nassime décide quand changer une gravité et Marwa déclenche l'affectation après inscription.
+Branche `feature/patient-queue`. Tu fournis les opérations sur les patients. Nassime décide quand changer une gravité et déclenche l'affectation après inscription.
 
 ## Fichiers
 

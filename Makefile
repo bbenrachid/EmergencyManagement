@@ -12,7 +12,7 @@ endif
 QUEUE = src/Mohamed_file_patients.c
 HASH = src/Mohamed_hachage.c
 DOCTORS = src/Nassime_medecins.c
-CONSOLE = src/Marwa_main.c src/Marwa_saisie.c
+CONSOLE = src/Nassime_main.c src/Marwa_saisie.c
 HISTORY = src/Marwa_historique.c
 BASE = $(CONSOLE) $(QUEUE) $(DOCTORS)
 EXT = $(HASH) $(HISTORY)

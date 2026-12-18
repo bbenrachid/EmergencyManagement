@@ -6,7 +6,7 @@
 #include "Marwa_historique.h"
 #endif
 
-/* Marwa — TODO initialiserHopital, fermerHopital, gererMenu and int
+/* Nassime — TODO initialiserHopital, fermerHopital, gererMenu and int
  * main(void). Handle EOF at startup and menu choices outside the current
  * stage. Trigger assignment after successful registration. Rejected events
  * must leave the clock unchanged. */

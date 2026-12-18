@@ -3,38 +3,34 @@
 
 #include "hospital_types.h"
 
-/* Input and conversion functions return 1 on success or 0 with the output
- * unchanged. Prompt again after invalid input and return 0 at EOF. Only the
- * console reads keyboard input. */
-
-/* Initialize a fresh hospital with no patients or doctors, midnight on the
- * clock and 1 as the next ID. */
+/* Nassime — Démarrage, fermeture et menu dans Nassime_main.c.
+ * Initialiser un hôpital vide à minuit avec 1 comme prochain identifiant. */
 void initialiserHopital(Hopital *hopital);
 
-/* Free patients and history even if startup input was interrupted. */
+/* Libérer patients et historique même après une interruption au démarrage. */
 void fermerHopital(Hopital *hopital);
 
-/* Run the menu until the user selects 0 or input ends. */
+/* Gérer le menu jusqu’au choix 0 ou à la fin du flux. */
 void gererMenu(Hopital *hopital);
 
-/* Check the integer conversion and include both bounds. */
+/* Marwa — Saisie et validation. Renvoyer 1 en cas de succès, sinon 0 sans
+ * modifier la sortie. Redemander après une erreur et renvoyer 0 en fin de flux.
+ * Seule la console lit le clavier. Vérifier la conversion et les bornes incluses. */
 int lireEntier(const char *invite, int min, int max, int *valeur);
 
-/* Read a nonblank name shorter than NOM_MAX bytes, without the newline. */
+/* Lire un nom non blanc de moins de NOM_MAX octets sans saut de ligne. */
 int lireNom(const char *invite, char nom[NOM_MAX]);
 
-/* Convert strict HH:MM input to 0–1439 minutes. Return 0 for invalid format or
- * time. */
+/* Convertir HH:MM en 0 à 1439 minutes. Refuser tout format ou horaire invalide. */
 int convertirHeure(const char *texte, int *minutes);
 
-/* Read a time at or after the minimum without changing the clock. */
+/* Lire une heure au moins égale au minimum sans modifier l’horloge. */
 int lireHeure(const char *invite, int minimum, int *minutes);
 
-/* Read name, severity and arrival at or after the minimum. Do not allocate a
- * patient or assign an ID. */
+/* Lire nom, gravité et heure d’arrivée à partir du minimum, sans allocation ni attribution d’ID. */
 int saisirPatient(int minimum, SaisiePatient *saisie);
 
-/* Read the doctor's name at startup without creating a doctor. */
+/* Lire le nom du médecin au démarrage sans créer de médecin. */
 int saisirMedecin(char nom[NOM_MAX]);
 
 #endif

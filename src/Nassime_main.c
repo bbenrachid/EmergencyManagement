@@ -54,16 +54,16 @@ static void afficherMenu(const Hopital *hopital)
            heure / 60, heure % 60, hopital->file.total, hopital->id, hopital->nom);
     printf("  --------------------------------------------------------------\n"
            "  PATIENTS                        HÔPITAUX\n"
-           "   1. Enregistrer un patient      10. Liste des hôpitaux\n"
-           "   2. File d'attente              11. Ajouter un hôpital\n"
-           "   5. Rechercher dans le réseau   12. Changer d'hôpital\n"
-           "   6. Modifier la gravité         13. Autre hôpital le moins chargé\n"
-           "  14. Transférer un patient en attente\n"
+           "   1. Enregistrer un patient       9. Liste des hôpitaux\n"
+           "   2. File d'attente              10. Ajouter un hôpital\n"
+           "   3. Rechercher dans le réseau   11. Changer d'hôpital\n"
+           "   4. Modifier la gravité         12. Autre hôpital le moins chargé\n"
+           "   5. Transférer un patient en attente\n"
            "\n"
            "  MÉDECINS                        BILAN\n"
-           "   3. Liste des médecins           7. Historique\n"
-           "   4. Terminer une consultation    8. Statistiques\n"
-           "  15. Ajouter un médecin           9. Exporter en CSV\n\n");
+           "   6. Liste des médecins          13. Historique\n"
+           "   7. Terminer une consultation   14. Statistiques\n"
+           "   8. Ajouter un médecin          15. Exporter en CSV\n\n");
 }
 
 static void gererMenu(Reseau *reseau)
@@ -97,23 +97,11 @@ static void gererMenu(Reseau *reseau)
             afficherFiles(&hopital->file);
             break;
         case 3:
-            afficherMedecins(hopital);
-            break;
-        case 4:
-            if (!lireEntier("ID du médecin", 1, INT_MAX, &id) ||
-                !lireHeure("Heure de fin (HH:MM)", reseau->heure_actuelle, &heure))
-                return;
-            if (terminerConsultation(hopital, id, heure))
-                printf("Consultation terminée.\n");
-            else
-                printf("Fin refusée. Vérifiez le médecin et la consultation.\n");
-            break;
-        case 5:
             if (!lireEntier("ID du patient", 1, INT_MAX, &id))
                 return;
             afficherPatient(reseau, id);
             break;
-        case 6:
+        case 4:
             if (!lireEntier("ID du patient", 1, INT_MAX, &id) ||
                 !lireEntier("Nouvelle gravité", 1, NB_GRAVITES, &gravite) ||
                 !lireHeure("Heure de réévaluation (HH:MM)", reseau->heure_actuelle, &heure))
@@ -123,51 +111,7 @@ static void gererMenu(Reseau *reseau)
             else
                 printf("Ce patient n'est pas en attente ici.\n");
             break;
-        case 7:
-            afficherHistorique(hopital->historique);
-            break;
-        case 8: {
-            Statistiques stats = calculerStatistiques(hopital);
-            afficherStatistiques(&stats);
-            break;
-        }
-        case 9: {
-            char chemin[64];
-            snprintf(chemin, sizeof chemin, "data/historique_%d.csv", hopital->id);
-            if (exporterCSV(hopital->historique, chemin))
-                printf("Historique exporté dans %s.\n", chemin);
-            else
-                printf("Échec de l'export dans %s.\n", chemin);
-            break;
-        }
-        case 10:
-            afficherHopitaux(reseau);
-            break;
-        case 11:
-            printf("Nouvel hôpital\n");
-            if (saisirHopital(reseau) == -1)
-                return;
-            break;
-        case 12: {
-            if (!lireEntier("ID de l'hôpital", 1, INT_MAX, &id))
-                return;
-            Hopital *selection = rechercherHopital(reseau, id);
-            if (selection == NULL)
-                printf("Hôpital inconnu.\n");
-            else
-                hopital = selection;
-            break;
-        }
-        case 13: {
-            Hopital *minimum = hopitalMoinsCharge(reseau, hopital);
-            if (minimum == NULL)
-                printf("Aucun autre hôpital.\n");
-            else
-                printf("  Autre hôpital le moins chargé : %s (ID %d)\n  En attente : %d\n",
-                       minimum->nom, minimum->id, minimum->file.total);
-            break;
-        }
-        case 14: {
+        case 5: {
             if (!lireEntier("ID du patient", 1, INT_MAX, &id))
                 return;
             Hopital *destination = transfererPatient(hopital, id);
@@ -177,7 +121,19 @@ static void gererMenu(Reseau *reseau)
                 printf("Transfert vers %s (hôpital %d).\n", destination->nom, destination->id);
             break;
         }
-        case 15:
+        case 6:
+            afficherMedecins(hopital);
+            break;
+        case 7:
+            if (!lireEntier("ID du médecin", 1, INT_MAX, &id) ||
+                !lireHeure("Heure de fin (HH:MM)", reseau->heure_actuelle, &heure))
+                return;
+            if (terminerConsultation(hopital, id, heure))
+                printf("Consultation terminée.\n");
+            else
+                printf("Fin refusée. Vérifiez le médecin et la consultation.\n");
+            break;
+        case 8:
             if (hopital->nb_medecins == MAX_MEDECINS) {
                 printf("Limite de %d médecins atteinte.\n", MAX_MEDECINS);
                 break;
@@ -191,6 +147,50 @@ static void gererMenu(Reseau *reseau)
                 printf("Ajout du médecin refusé.\n");
             }
             break;
+        case 9:
+            afficherHopitaux(reseau);
+            break;
+        case 10:
+            printf("Nouvel hôpital\n");
+            if (saisirHopital(reseau) == -1)
+                return;
+            break;
+        case 11: {
+            if (!lireEntier("ID de l'hôpital", 1, INT_MAX, &id))
+                return;
+            Hopital *selection = rechercherHopital(reseau, id);
+            if (selection == NULL)
+                printf("Hôpital inconnu.\n");
+            else
+                hopital = selection;
+            break;
+        }
+        case 12: {
+            Hopital *minimum = hopitalMoinsCharge(reseau, hopital);
+            if (minimum == NULL)
+                printf("Aucun autre hôpital.\n");
+            else
+                printf("  Autre hôpital le moins chargé : %s (ID %d)\n  En attente : %d\n",
+                       minimum->nom, minimum->id, minimum->file.total);
+            break;
+        }
+        case 13:
+            afficherHistorique(hopital->historique);
+            break;
+        case 14: {
+            Statistiques stats = calculerStatistiques(hopital);
+            afficherStatistiques(&stats);
+            break;
+        }
+        case 15: {
+            char chemin[64];
+            snprintf(chemin, sizeof chemin, "data/historique_%d.csv", hopital->id);
+            if (exporterCSV(hopital->historique, chemin))
+                printf("Historique exporté dans %s.\n", chemin);
+            else
+                printf("Échec de l'export dans %s.\n", chemin);
+            break;
+        }
         }
     }
 }

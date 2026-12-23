@@ -1,9 +1,6 @@
 #include "Nassime_medecins.h"
 #include "Mohamed_file_patients.h"
-#if ETAPE == 2
-#include "Mohamed_hachage.h"
 #include "Marwa_historique.h"
-#endif
 
 #include <ctype.h>
 #include <stdio.h>
@@ -95,7 +92,7 @@ int affecterPatients(Hopital *hopital)
         }
         m->patient_actuel = patient;
         m->disponible = 0;
-        m->debut_consultation = hopital->heure_actuelle;
+        m->debut_consultation = hopital->reseau->heure_actuelle;
         patient->etat = EN_CONSULTATION;
         nombre_affecte++;
     }
@@ -106,7 +103,7 @@ int affecterPatients(Hopital *hopital)
 static int heureAcceptee(const Hopital *hopital, int heure)
 {
     return hopital != NULL && heure >= 0 && heure < 24 * 60
-           && heure >= hopital->heure_actuelle;
+           && heure >= hopital->reseau->heure_actuelle;
 }
 
 /* 5. Terminer la consultation, puis essayer d'affecter le patient suivant. */
@@ -123,7 +120,6 @@ int terminerConsultation(Hopital *hopital, int medecin_id, int heure)
         return 0;
     }
 
-#if ETAPE == 2
     Consultation fiche = {
         .patient_id = patient->id,
         .medecin_id = m->id,
@@ -132,20 +128,18 @@ int terminerConsultation(Hopital *hopital, int medecin_id, int heure)
         .debut = m->debut_consultation,
         .fin = heure
     };
+    strcpy(fiche.nom, patient->nom);
     if (!ajouterConsultation(&hopital->historique, &fiche)) {
         return 0; // Le médecin garde son patient si l'enregistrement échoue.
     }
     patient->etat = TERMINE;
-#endif
 
     m->patient_actuel = NULL;
     m->disponible = 1;
     m->debut_consultation = -1;
     m->nb_consultations++;
-#if ETAPE == 1
-    free(patient); // À l'étape 2, l'index conserve la fiche patient.
-#endif
-    hopital->heure_actuelle = heure;
+    free(patient);
+    hopital->reseau->heure_actuelle = heure;
     affecterPatients(hopital);
     return 1;
 }
@@ -153,13 +147,12 @@ int terminerConsultation(Hopital *hopital, int medecin_id, int heure)
 /* 6. Reclasser un patient en attente, en conservant son heure d'arrivée. */
 int modifierGravite(Hopital *hopital, int patient_id, int gravite, int heure)
 {
-#if ETAPE == 2
     if (!heureAcceptee(hopital, heure) || patient_id <= 0 ||
         gravite < 1 || gravite > NB_GRAVITES) {
         return 0;
     }
 
-    Patient *patient = rechercherPatient(&hopital->index, patient_id);
+    Patient *patient = rechercherEnAttente(&hopital->file, patient_id);
     if (patient == NULL || patient->etat != EN_ATTENTE) {
         return 0;
     }
@@ -171,15 +164,7 @@ int modifierGravite(Hopital *hopital, int patient_id, int gravite, int heure)
         // Fiche détachée, en attente et gravité valide : insertion sans allocation.
         insererPatient(&hopital->file, patient);
     }
-    hopital->heure_actuelle = heure;
+    hopital->reseau->heure_actuelle = heure;
     affecterPatients(hopital);
     return 1;
-#else
-    // Cette opération est disponible à partir de l'étape 2.
-    (void)hopital;
-    (void)patient_id;
-    (void)gravite;
-    (void)heure;
-    return 0;
-#endif
 }

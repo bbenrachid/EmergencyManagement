@@ -3,25 +3,25 @@
 
 #include "hospital_types.h"
 
-/* Copy the consultation values into a new head node. Keep no patient pointer.
- * Return 1 on success or 0 without changes if allocation fails. */
+/* Copier la consultation en tête, sans conserver de pointeur vers le patient.
+ * Renvoyer 0 sans modifier la liste si l'allocation échoue. */
 int ajouterConsultation(Consultation **historique, const Consultation *fiche);
 
-/* Display newest first, with times in HH:MM format. */
+/* Afficher les fiches de la plus récente à la plus ancienne, en HH:MM. */
 void afficherHistorique(const Consultation *historique);
 
-/* Count indexed patients by state and completed consultations by doctor and
- * severity. Use zero for all time measures when history is empty. */
+/* Compter les patients par état et les consultations terminées par médecin
+ * et par gravité. Sans fiche, laisser les mesures de temps à zéro. */
 Statistiques calculerStatistiques(const Hopital *hopital);
 
-/* Display counts and durations in minutes. */
+/* Afficher les effectifs et les durées en minutes. */
 void afficherStatistiques(const Statistiques *stats);
 
-/* Overwrite the file with a header and rows in list order. Return 1 on success
- * or 0 if opening, writing or closing fails. */
+/* Remplacer le fichier par l'en-tête et les lignes dans l'ordre de la liste.
+ * Renvoyer 0 en cas d'erreur d'ouverture, d'écriture ou de fermeture. */
 int exporterCSV(const Consultation *historique, const char *chemin);
 
-/* Free the records and set the head to NULL. */
+/* Libérer les fiches et remettre la tête à NULL. */
 void detruireHistorique(Consultation **historique);
 
 #endif

@@ -4,7 +4,6 @@
 #define NOM_MAX 50
 #define NB_GRAVITES 5
 #define MAX_MEDECINS 10
-#define TAILLE_HACHAGE 101
 
 typedef enum {
     EN_ATTENTE,
@@ -21,8 +20,8 @@ typedef struct {
 typedef struct Patient {
     int id;
     char nom[NOM_MAX];
-    int gravite;        /* 1 is the highest priority. */
-    int heure_arrivee;  /* Minutes since midnight. Reassessment preserves this value. */
+    int gravite;        /* 1 est la priorité maximale. */
+    int heure_arrivee;  /* Minutes depuis minuit, même après réévaluation. */
     EtatPatient etat;
     struct Patient *precedent;
     struct Patient *suivant;
@@ -35,25 +34,16 @@ typedef struct {
 } File;
 
 typedef struct {
-    File niveaux[NB_GRAVITES]; /* Index by severity minus one. */
+    File niveaux[NB_GRAVITES]; /* Indice = gravité - 1. */
     int total;
 } FilePrioritaire;
-
-typedef struct CelluleHachage {
-    Patient *patient;
-    struct CelluleHachage *suivant; /* Hash chains use separate links. */
-} CelluleHachage;
-
-typedef struct {
-    CelluleHachage *cases[TAILLE_HACHAGE];
-} TableHachage;
 
 typedef struct {
     int id;
     char nom[NOM_MAX];
-    int disponible; /* 1 exactly when patient_actuel is NULL. */
+    int disponible; /* 1 si patient_actuel vaut NULL. */
     int debut_consultation;
-    int nb_consultations; /* Completed consultations. */
+    int nb_consultations; /* Consultations terminées. */
     Patient *patient_actuel;
 } Medecin;
 
@@ -64,23 +54,33 @@ typedef struct Consultation {
     int arrivee;
     int debut;
     int fin;
+    char nom[NOM_MAX];
     struct Consultation *suivant;
 } Consultation;
 
 typedef struct {
+    struct Hopital *tete;
+    struct Hopital *queue;
+    int heure_actuelle;
+    int prochain_id; /* Identifiant du prochain patient du réseau. */
+} Reseau;
+
+typedef struct Hopital {
+    int id;
+    char nom[NOM_MAX];
     FilePrioritaire file;
-    TableHachage index;
     Medecin medecins[MAX_MEDECINS];
     int nb_medecins;
     Consultation *historique;
-    int heure_actuelle;
-    int prochain_id; /* Next available ID, initially 1. */
+    Reseau *reseau;
+    struct Hopital *suivant;
 } Hopital;
 
 typedef struct {
-    int par_etat[3]; /* Indexed by EtatPatient. */
-    int par_medecin[MAX_MEDECINS]; /* Doctor ID minus one. */
-    int par_gravite[NB_GRAVITES]; /* Severity minus one. */
+    int nb_medecins;
+    int par_etat[3]; /* Indice donné par EtatPatient. */
+    int par_medecin[MAX_MEDECINS]; /* ID médecin - 1. */
+    int par_gravite[NB_GRAVITES]; /* Gravité - 1. */
     double attente_moyenne;
     int attente_min;
     int attente_max;

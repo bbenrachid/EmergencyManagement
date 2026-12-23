@@ -2,12 +2,9 @@
 #include <stddef.h>
 #include "Nassime_queue_fixture.h"
 #include "Mohamed_file_patients.h"
-#if ETAPE == 2
-#include "Mohamed_hachage.h"
 #include "Marwa_historique.h"
-#endif
 
-/* Nassime's tests only. The scenario supplies fixed responses. */
+/* Réponses fixées par le test des médecins. */
 Scenario scenario;
 
 Patient *extrairePrioritaire(FilePrioritaire *files)
@@ -18,10 +15,9 @@ Patient *extrairePrioritaire(FilePrioritaire *files)
     return scenario.ordre[scenario.position++];
 }
 
-#if ETAPE == 2
-Patient *rechercherPatient(const TableHachage *index, int id)
+Patient *rechercherEnAttente(const FilePrioritaire *files, int id)
 {
-    (void)index;
+    (void)files;
     return scenario.connu && scenario.connu->id == id ? scenario.connu : NULL;
 }
 
@@ -48,4 +44,3 @@ int ajouterConsultation(Consultation **historique, const Consultation *fiche)
     scenario.copie = *fiche;
     return 1;
 }
-#endif

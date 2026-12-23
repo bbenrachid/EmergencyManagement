@@ -1,24 +1,20 @@
-# Marwa — Saisie, validation et historique
+# Marwa — Saisie, historique et statistiques
 
-Branche `feature/console-app`. Tu valides les saisies et produis les résultats de la journée.
+La [saisie](../src/Marwa_saisie.c) valide les données. L'[historique](../src/Marwa_historique.c) conserve les consultations terminées dans chaque hôpital.
 
-## Fichiers
+## Validation
 
-- [Contrats de saisie](../include/Marwa_saisie.h), [contrats d'historique](../include/Marwa_historique.h).
-- `src/Marwa_saisie.c`, `src/Marwa_historique.c`.
-- `tests/Marwa_test_historique.c`, [recette](../tests/Marwa_test_integration.txt), `tests/stubs/Marwa_app_stubs.c`, `docs/Marwa_TASKS.md`.
+- `lireEntier` vérifie les chiffres et les bornes. Avant de multiplier par dix, `convertirEntier` vérifie que le résultat tient dans un entier. `lireNom` refuse un nom blanc ou trop long. Lire une ligne de L caractères coûte O(L).
+- `convertirHeure` transforme HH:MM en minutes par le calcul 60 × heures + minutes. `lireHeure` refuse une heure antérieure à l'horloge commune. `saisirPatient` et `saisirMedecin` transmettent les données après validation. En fin de saisie, la console reprend la main pour libérer la mémoire.
 
-## Parcours
+## Historique et mesures
 
-Revoir chaînes, conversions et structures (ch. 0), listes (5), fichiers (8), lecture d'une table (9) et coût des parcours (3). Les pistes d'exercices figurent dans le [README](../README.md).
+`ajouterConsultation` alloue une copie en tête en O(1). Une allocation refusée laisse la liste intacte. Le nom et l'ID restent disponibles après libération du patient.
 
-- [ ] `lireEntier` vérifie les bornes et toute la ligne. `lireNom` refuse un nom blanc ou trop long. Utiliser `fgets` et des conversions contrôlées. Reprendre après une erreur, quitter proprement sur fin de flux. Aucune lecture clavier hors console.
-- [ ] `convertirHeure` valide HH:MM et produit des minutes. `lireHeure` respecte le minimum. `saisirPatient` produit une saisie sans ID, `saisirMedecin` un nom. Sur échec, ne pas écraser la sortie.
-- [ ] `ajouterConsultation` copie une fiche en tête et signale un échec sans modifier la liste. `afficherHistorique` montre les horaires. `detruireHistorique` rend la liste vide.
-- [ ] `calculerStatistiques` produit les effectifs par état dans l'index et les résultats des seules fiches terminées. Attente = début − arrivée, durée = fin − début. Sans fiche, mesures à zéro. `afficherStatistiques` indique les unités. `exporterCSV` écrit en minutes entières selon la recette et signale toute erreur.
+`calculerStatistiques` lit le total des files, compte les médecins occupés puis parcourt une fois les k consultations terminées. Avec d médecins, le coût est O(d + k). Les effectifs par médecin et par gravité portent sur les consultations terminées. L'attente vaut début moins arrivée. La durée vaut fin moins début. La première fiche initialise le minimum et le maximum. Sans fiche, les mesures restent à zéro.
 
-## Validation et oral
+`afficherHistorique`, `exporterCSV` et `detruireHistorique` coûtent chacun O(k). L'affichage utilise HH:MM et l'export des minutes entières. La fiche la plus récente apparaît en premier.
 
-Lancer `make check-console`. Après le socle, `make app-stub` puis `./build/Marwa_console` avec un seul médecin fictif. Les inscriptions sont volontairement refusées. Pour l'historique, `make test-history` fonctionne sans les autres modules. Valider les assertions, le refus d'un chemin de répertoire, puis la recette complète avec `make app`.
+## À l'oral
 
-Pourquoi copier une fiche plutôt que conserver le patient ? Pourquoi séparer saisie et validation d'un événement ? Montrer à Nassime le retour en cas d'échec et à Mohamed les données saisies.
+Lancer `make test-history test-console`. Expliquer les attentes de 5 et 10 minutes du test, soit 7,5 minutes en moyenne. Dans le scénario console, lire `build/data/historique_2.csv` et montrer pourquoi le transfert de Sara conserve ses 10 minutes d'attente.

@@ -1,10 +1,11 @@
 #include <stdio.h>
+#include <limits.h>
 #include <string.h>
 #include "Marwa_saisie.h"
 
 #define LIGNE_MAX 128
 
-int lireLigne(const char *invite, char ligne[LIGNE_MAX])
+static int lireLigne(const char *invite, char ligne[LIGNE_MAX])
 {
     printf("%s : ", invite);
 
@@ -32,17 +33,17 @@ int lireLigne(const char *invite, char ligne[LIGNE_MAX])
     return 1;
 }
 
-int estEspace(char c)
+static int estEspace(char c)
 {
-    return c == ' ' || c == '\t';
+    return c == ' ' || c == '\t' || c == '\r' || c == '\v' || c == '\f';
 }
 
-int estChiffre(char c)
+static int estChiffre(char c)
 {
     return c >= '0' && c <= '9';
 }
 
-int estBlanc(const char *texte)
+static int estBlanc(const char *texte)
 {
     for (int i = 0; texte[i] != '\0'; i++) {
         if (!estEspace(texte[i]))
@@ -51,7 +52,7 @@ int estBlanc(const char *texte)
     return 1;
 }
 
-int convertirEntier(const char *texte, int *nombre)
+static int convertirEntier(const char *texte, int *nombre)
 {
     int i = 0;
     int resultat = 0;
@@ -62,12 +63,11 @@ int convertirEntier(const char *texte, int *nombre)
     if (!estChiffre(texte[i]))
         return 0;
 
-    int nb_chiffres = 0;
     while (estChiffre(texte[i])) {
-        resultat = resultat * 10 + (texte[i] - '0');
-        nb_chiffres++;
-        if (nb_chiffres > 6)
+        int chiffre = texte[i] - '0';
+        if (resultat > (INT_MAX - chiffre) / 10)
             return 0;
+        resultat = resultat * 10 + chiffre;
         i++;
     }
 

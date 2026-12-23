@@ -2,9 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if ETAPE == 2
-#include "Mohamed_hachage.h"
-#endif
+#include <limits.h>
 
 void initialiserFiles(FilePrioritaire *files)
 {
@@ -49,7 +47,7 @@ int verifierFiles(const FilePrioritaire *files)
         int compteur_taille = 0;
         while (p != NULL)
         {
-            if (p->etat != EN_ATTENTE || p->gravite != i + 1) /*si un patient et en file il doit avoir etat=EN_ATTENTE et il doit appartient a son propre file selon la gravité*/
+            if (p->etat != EN_ATTENTE || p->gravite != i + 1) /*si un patient est en file il doit avoir etat=EN_ATTENTE et il doit appartient a son propre file selon la gravité*/
             {
                 return 0;
             }
@@ -135,6 +133,10 @@ int insererPatient(FilePrioritaire *files, Patient *p)
         {
             actuel = actuel->suivant;
         }
+        if (p->id == actuel->id && p->heure_arrivee == actuel->heure_arrivee)
+        {
+            return 0;
+        }
         p->suivant = actuel;
         p->precedent = actuel->precedent;
         actuel->precedent->suivant = p;
@@ -201,9 +203,9 @@ Patient *extrairePrioritaire(FilePrioritaire *files)
     return NULL;
 }
 
-Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie) //
+Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie)
 {
-    if (h == NULL || saisie == NULL)
+    if (h == NULL || h->reseau == NULL || saisie == NULL)
     {
         return NULL;
     }
@@ -219,7 +221,7 @@ Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie) //
     {
         return NULL;
     }
-    if (saisie->heure_arrivee < h->heure_actuelle)
+    if (saisie->heure_arrivee < h->reseau->heure_actuelle || h->reseau->prochain_id == INT_MAX)
     {
         return NULL;
     }
@@ -228,7 +230,7 @@ Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie) //
     {
         return NULL;
     }
-    p->id = h->prochain_id;
+    p->id = h->reseau->prochain_id;
     strcpy(p->nom, saisie->nom);
     p->gravite = saisie->gravite;
     p->heure_arrivee = saisie->heure_arrivee;
@@ -240,10 +242,66 @@ Patient *enregistrerPatient(Hopital *h, const SaisiePatient *saisie) //
         free(p);
         return NULL;
     }
-    h->prochain_id++;
-    h->heure_actuelle = p->heure_arrivee;
+    h->reseau->prochain_id++;
+    h->reseau->heure_actuelle = p->heure_arrivee;
     return p;
 }
+
+Patient *rechercherEnAttente(const FilePrioritaire *files, int id)
+{
+    for (int i = 0; i < NB_GRAVITES; i++)
+    {
+        Patient *patient = files->niveaux[i].tete;
+        while (patient != NULL)
+        {
+            if (patient->id == id)
+            {
+                return patient;
+            }
+            patient = patient->suivant;
+        }
+    }
+    return NULL;
+}
+
+int rechercherPatient(const Hopital *hopital, int id, Patient *resultat)
+{
+    Patient *patient = rechercherEnAttente(&hopital->file, id);
+    for (int i = 0; patient == NULL && i < hopital->nb_medecins; i++)
+    {
+        Patient *actuel = hopital->medecins[i].patient_actuel;
+        if (actuel != NULL && actuel->id == id)
+        {
+            patient = actuel;
+        }
+    }
+    if (patient != NULL)
+    {
+        *resultat = *patient;
+        resultat->precedent = NULL;
+        resultat->suivant = NULL;
+        return 1;
+    }
+
+    const Consultation *courant = hopital->historique;
+    while (courant != NULL)
+    {
+        if (courant->patient_id == id)
+        {
+            resultat->id = id;
+            strcpy(resultat->nom, courant->nom);
+            resultat->gravite = courant->gravite;
+            resultat->heure_arrivee = courant->arrivee;
+            resultat->etat = TERMINE;
+            resultat->precedent = NULL;
+            resultat->suivant = NULL;
+            return 1;
+        }
+        courant = courant->suivant;
+    }
+    return 0;
+}
+
 void detruirePatients(Hopital *h)
 {
     Patient *p;

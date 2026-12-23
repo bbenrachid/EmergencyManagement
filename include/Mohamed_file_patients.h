@@ -3,34 +3,38 @@
 
 #include "hospital_types.h"
 
-/* At startup, initialize all five queues in fresh storage. */
+/* Initialiser les cinq files vides. */
 void initialiserFiles(FilePrioritaire *files);
 
-/* Insert a detached waiting patient of severity 1–5 in (arrival, ID) order
- * without allocating memory. Return 1 on success or 0 for invalid input. */
+/* Insérer un patient détaché en attente, de G1 à G5, par heure puis par ID.
+ * Aucune allocation. Renvoyer 0 en cas de refus. */
 int insererPatient(FilePrioritaire *files, Patient *patient);
 
-/* Detach the first patient in G1–G5 priority order without freeing it or
- * changing its state. Return NULL if empty. */
+/* Détacher le premier patient de G1 à G5 sans le libérer ni changer son état.
+ * Renvoyer NULL si toutes les files sont vides. */
 Patient *extrairePrioritaire(FilePrioritaire *files);
 
-/* The patient must belong to this queue. Detach without freeing and reset both
- * links to NULL. */
+/* Le patient doit appartenir à cette file. Le détacher sans le libérer
+ * et remettre ses deux liens à NULL. */
 void retirerPatient(FilePrioritaire *files, Patient *patient);
 
-/* Display patients in priority order with IDs and HH:MM times. */
+/* Afficher les patients dans l'ordre de passage avec ID et heure HH:MM. */
 void afficherFiles(const FilePrioritaire *files);
 
-/* Return 1 if order, states, links, endpoints and counts agree, otherwise 0. */
+/* Vérifier l'ordre, les états, les liens, les extrémités et les compteurs. */
 int verifierFiles(const FilePrioritaire *files);
 
-/* Validate input, allocate the record and assign the next ID. On success,
- * commit the time and ID and return a borrowed pointer. The console then
- * triggers assignment. Return NULL without changes on failure. */
+/* Valider, allouer et inscrire avant de mettre à jour l'heure et l'ID du réseau.
+ * La console déclenche ensuite l'affectation. Renvoyer NULL sans changement sur échec. */
 Patient *enregistrerPatient(Hopital *hopital, const SaisiePatient *saisie);
 
-/* At shutdown, clear queue and doctor references. Free patients in stage 1 or
- * destroy the index in stage 2. */
+/* Adresse du patient dans les files, ou NULL si absent. */
+Patient *rechercherEnAttente(const FilePrioritaire *files, int id);
+
+/* Copier les informations du patient trouvé, même après sa sortie. */
+int rechercherPatient(const Hopital *hopital, int id, Patient *resultat);
+
+/* Libérer les patients des files et des médecins. */
 void detruirePatients(Hopital *hopital);
 
 #endif

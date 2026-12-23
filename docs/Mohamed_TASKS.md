@@ -1,25 +1,22 @@
-# Mohamed — Files et index
+# Mohamed — Files de patients et réseau
 
-Branche `feature/patient-queue`. Tu fournis les opérations sur les patients. Nassime décide quand changer une gravité et déclenche l'affectation après inscription.
+Les fonctions de [gestion des files](../src/Mohamed_file_patients.c) et du [réseau](../src/Mohamed_reseau.c) partagent les types de [hospital_types.h](../include/hospital_types.h).
 
-## Fichiers
+## Files de priorité
 
-- [Contrats des files](../include/Mohamed_file_patients.h) et [contrats de l'index](../include/Mohamed_hachage.h) pour les signatures exactes.
-- `src/Mohamed_file_patients.c`, `src/Mohamed_hachage.c`.
-- `tests/Mohamed_test_file_patients.c`, `tests/Mohamed_test_hachage.c`, `docs/Mohamed_TASKS.md`.
+1. `initialiserFiles` met à zéro les cinq files. `verifierFiles` contrôle les extrémités, les liens, les compteurs, les états et l'ordre en O(n) pour n patients en attente.
+2. `enregistrerPatient` vérifie la saisie, alloue une fiche puis appelle `insererPatient`. L'heure et le prochain ID du réseau changent seulement après insertion. Une arrivée normale va directement en queue en O(1).
+3. `retirerPatient` relie les deux voisins, ajuste les extrémités et isole la fiche en O(1). `extrairePrioritaire` examine au plus cinq têtes, de G1 à G5. Une réinsertion peut parcourir une file entière en O(n).
+4. `rechercherEnAttente` donne l'adresse à déplacer. `rechercherPatient` copie le résultat pour l'affichage. Le parcours des files, des d médecins et des k fiches terminées coûte O(n + d + k).
 
-## Parcours
+## Réseau et transfert
 
-Revoir les structures et pointeurs (ch. 0), les listes (5), les files (6), la comparaison de clés (4), puis le hachage (9). Justifier chaque coût avec le ch. 3. Les numéros du TD-TP3 restent à vérifier selon le [README](../README.md).
+`ajouterHopital` relie le dernier hôpital au nouveau en O(1). `rechercherHopital` et `hopitalMoinsCharge` parcourent au plus H hôpitaux. Pour le minimum, ignorer la source et comparer les compteurs `file.total`, puis les ID en cas d'égalité.
 
-- [ ] Sur une file vide puis à un élément, définir ce que doivent valoir les liens. `initialiserFiles` prépare les cinq niveaux. `verifierFiles` donne 1 si tous les invariants sont respectés, 0 sinon.
-- [ ] `insererPatient` reçoit une fiche valide détachée et signale son insertion. Comparer aussi les ID à heure égale. `afficherFiles` présente les fiches dans l'ordre de passage, heures HH:MM.
-- [ ] `retirerPatient` détache un membre connu. `extrairePrioritaire` rend une adresse ou NULL. Contrôler tête, milieu, fin et dernier élément. Aucune de ces fonctions ne libère la fiche.
-- [ ] `enregistrerPatient` transforme une saisie valide en fiche unique ou renvoie NULL. Garantir l'absence d'effet sur échec, y compris mémoire. `detruirePatients` assure la fermeture selon l'étape.
-- [ ] Étape 2, `initialiserIndex` prépare les cases. `ajouterIndex` signale le transfert de propriété. `rechercherPatient` renvoie une adresse empruntée ou NULL. `detruireIndex` libère les cellules et les fiches. Relier inscription et destruction à l'index.
+`transfererPatient` retrouve le patient en attente et vérifie la charge avant le retrait. La même fiche rejoint la bonne file à destination. En cas de refus d'insertion, elle reprend sa place à la source. Après succès, les médecins disponibles prennent les patients prioritaires. Coût maximal en O(n + H + m + d′) pour m patients dans la file visée et d′ médecins à destination.
 
-## Validation et oral
+`detruireReseau` garde le lien suivant avant de libérer chaque hôpital, ses patients et son historique.
 
-Lancer `make check-queue`, puis `make ETAPE=1 test-queue`. Ensuite `make test-hash` et `make test-queue`. Aucun module externe requis. Vérifier les collisions 1, 102, 203, le doublon refusé, les trois états et un échec d'allocation. Terminer quand les assertions passent et la fermeture ne laisse aucune fiche allouée.
+## À l'oral
 
-Pourquoi deux patients de même heure ne sont-ils pas interchangeables ? Pourquoi la recherche peut-elle être linéaire ? Montrer à Nassime comment reconnaître une fiche détachée et à Marwa quand l'adresse cesse d'être valide.
+Avec `make test-queue test-reseau`, suivre le retrait du milieu puis la réinsertion de l'ID 4 entre 3 et 5 à la même heure. Expliquer pourquoi connaître l'adresse permet un retrait constant alors que retrouver cette adresse peut demander un parcours.

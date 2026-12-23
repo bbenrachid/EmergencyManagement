@@ -3,16 +3,6 @@
 
 #include "hospital_types.h"
 
-/* Nassime — Démarrage, fermeture et menu dans Nassime_main.c.
- * Initialiser un hôpital vide à minuit avec 1 comme prochain identifiant. */
-void initialiserHopital(Hopital *hopital);
-
-/* Libérer patients et historique même après une interruption au démarrage. */
-void fermerHopital(Hopital *hopital);
-
-/* Gérer le menu jusqu’au choix 0 ou à la fin du flux. */
-void gererMenu(Hopital *hopital);
-
 /* Marwa — Saisie et validation. Renvoyer 1 en cas de succès, sinon 0 sans
  * modifier la sortie. Redemander après une erreur et renvoyer 0 en fin de flux.
  * Seule la console lit le clavier. Vérifier la conversion et les bornes incluses. */

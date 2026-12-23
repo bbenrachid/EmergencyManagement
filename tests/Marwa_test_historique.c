@@ -10,16 +10,12 @@ int main(void)
     assert(!s.attente_min && !s.attente_max && !s.attente_moyenne && !s.duree_moyenne);
     assert(!s.par_etat[TERMINE]);
 
-    Patient p[] = {{.id = 1, .etat = TERMINE}, {.id = 2, .etat = TERMINE},
-                   {.id = 3, .etat = EN_ATTENTE}, {.id = 4, .etat = EN_CONSULTATION}};
-    CelluleHachage cellules[4];
-    for (int i = 0; i < 4; ++i) {
-        cellules[i] = (CelluleHachage){.patient = &p[i]};
-        h.index.cases[i + 1] = &cellules[i];
-    }
-    Consultation fiche = {1, 1, 2, 540, 545, 555, NULL};
+    Patient p = {.id = 4, .etat = EN_CONSULTATION};
+    h.medecins[0].patient_actuel = &p;
+    h.file.total = 1;
+    Consultation fiche = {1, 1, 2, 540, 545, 555, "Imane", NULL};
     assert(ajouterConsultation(&h.historique, &fiche));
-    fiche = (Consultation){2, 2, 5, 550, 560, 580, NULL};
+    fiche = (Consultation){2, 2, 5, 550, 560, 580, "Adam", NULL};
     assert(ajouterConsultation(&h.historique, &fiche));
     assert(h.historique && h.historique->suivant && h.historique->suivant->patient_id == 1);
     s = calculerStatistiques(&h);

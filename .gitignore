@@ -9,3 +9,4 @@ a.out
 .env
 .env.*
 /data/historique.csv
+/data/historique_*.csv

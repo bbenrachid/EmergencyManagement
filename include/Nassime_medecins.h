@@ -3,30 +3,25 @@
 
 #include "hospital_types.h"
 
-/* Initialize an available doctor with a positive ID and valid name. Return 1
- * on success or 0 on rejection. */
+/* Préparer un médecin libre avec un ID positif et un nom valide. Renvoyer 0 sur échec. */
 int initialiserMedecin(Medecin *medecin, int id, const char *nom);
 
-/* Assign IDs 1–10 in order at startup. Return 1 on success or 0 if the name is
- * invalid or the array is full. */
+/* Attribuer les ID de 1 à 10 dans l'ordre. Refuser un nom invalide ou un tableau plein. */
 int ajouterMedecin(Hopital *hopital, const char *nom);
 
-/* Display ID, name, availability, current patient if any, HH:MM start time and
- * completed count. */
+/* Afficher ID, nom, disponibilité, patient éventuel, heure de début et nombre de fins. */
 void afficherMedecins(const Hopital *hopital);
 
-/* Assign at the current time in ascending doctor ID order without interrupting
- * consultations. Return the number of new assignments. */
+/* Affecter à l'heure actuelle par ID médecin croissant sans interrompre les soins.
+ * Renvoyer le nombre de nouvelles affectations. */
 int affecterPatients(Hopital *hopital);
 
-/* Return 1 after recording completion, updating the count and clock and
- * attempting reassignment. Return 0 without changes on rejection or history
- * failure. */
+/* Enregistrer la fin, mettre à jour le compteur et l'horloge puis tenter une affectation.
+ * Renvoyer 0 sans changement en cas de refus ou d'échec de l'enregistrement. */
 int terminerConsultation(Hopital *hopital, int medecin_id, int heure);
 
-/* Stage 2, waiting patients only. Preserve arrival time when changing
- * priority, update the clock and attempt assignment. Return 1 on success or 0
- * without changes on failure. */
+/* Réévaluer seulement un patient en attente et conserver son arrivée.
+ * Mettre à jour l'horloge et tenter une affectation. Renvoyer 0 sans changement sur échec. */
 int modifierGravite(Hopital *hopital, int patient_id, int gravite, int heure);
 
 #endif

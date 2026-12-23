@@ -29,7 +29,8 @@ void afficherHistorique(const Consultation *historique)
     printf("Historique des consultations (plus récente d'abord) :\n");
 
     for (const Consultation *c = historique; c != NULL; c = c->suivant) {
-        printf("  Patient %d | Médecin %d | G%d | arrivée ", c->patient_id, c->medecin_id, c->gravite);
+        printf("  Patient %d (%s) | Médecin %d | G%d | arrivée ",
+               c->patient_id, c->nom, c->medecin_id, c->gravite);
         afficherHeure(c->arrivee);
         printf(" | début ");
         afficherHeure(c->debut);
@@ -43,12 +44,11 @@ Statistiques calculerStatistiques(const Hopital *hopital)
 {
     Statistiques stats = {0};
 
-    for (int i = 0; i < TAILLE_HACHAGE; i++) {
-        for (const CelluleHachage *cel = hopital->index.cases[i]; cel != NULL; cel = cel->suivant) {
-            EtatPatient etat = cel->patient->etat;
-            if (etat >= EN_ATTENTE && etat <= TERMINE)
-                stats.par_etat[etat]++;
-        }
+    stats.nb_medecins = hopital->nb_medecins;
+    stats.par_etat[EN_ATTENTE] = hopital->file.total;
+    for (int i = 0; i < hopital->nb_medecins; i++) {
+        if (hopital->medecins[i].patient_actuel != NULL)
+            stats.par_etat[EN_CONSULTATION]++;
     }
 
     int nb_fiches = 0;
@@ -74,6 +74,7 @@ Statistiques calculerStatistiques(const Hopital *hopital)
         nb_fiches++;
     }
 
+    stats.par_etat[TERMINE] = nb_fiches;
     if (nb_fiches > 0) {
         stats.attente_moyenne = (double)total_attente / nb_fiches;
         stats.duree_moyenne = (double)total_duree / nb_fiches;
@@ -87,9 +88,8 @@ void afficherStatistiques(const Statistiques *stats)
            stats->par_etat[EN_ATTENTE], stats->par_etat[EN_CONSULTATION], stats->par_etat[TERMINE]);
 
     printf("Consultations terminées par médecin :\n");
-    for (int i = 0; i < MAX_MEDECINS; i++) {
-        if (stats->par_medecin[i] > 0)
-            printf("  Médecin %d : %d\n", i + 1, stats->par_medecin[i]);
+    for (int i = 0; i < stats->nb_medecins; i++) {
+        printf("  Médecin %d : %d\n", i + 1, stats->par_medecin[i]);
     }
 
     printf("Consultations terminées par gravité :\n");

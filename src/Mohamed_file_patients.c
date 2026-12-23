@@ -150,14 +150,21 @@ int insererPatient(FilePrioritaire *files, Patient *p)
 
 void afficherFiles(const FilePrioritaire *files)
 {
+    if (files->total == 0)
+    {
+        printf("  Aucun patient en attente.\n");
+        return;
+    }
+    printf("  FILE D'ATTENTE  |  Ordre de passage\n");
+    printf("  Gravité   Arrivée   ID       Patient\n");
     for (int i = 0; i < NB_GRAVITES; i++)
     {
         const File *f = &files->niveaux[i];
         const Patient *p = f->tete;
-        printf("Gravité %d :\n", i + 1);
         while (p != NULL)
         {
-            printf("ID : %d | %s | %02d:%02d \n", p->id, p->nom, p->heure_arrivee / 60, p->heure_arrivee % 60);
+            printf("  G%d        %02d:%02d     %-7d  %s\n",
+                   i + 1, p->heure_arrivee / 60, p->heure_arrivee % 60, p->id, p->nom);
             p = p->suivant;
         }
     }

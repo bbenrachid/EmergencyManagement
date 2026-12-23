@@ -57,11 +57,13 @@ void afficherHopitaux(const Reseau *reseau)
     if (reseau->tete == NULL)
     {
         printf("Aucun hôpital.\n");
+        return;
     }
+    printf("  ID      En attente   Médecins   Hôpital\n");
     for (Hopital *courant = reseau->tete; courant != NULL; courant = courant->suivant)
     {
-        printf("%d. %s | En attente : %d | Médecins : %d\n",
-               courant->id, courant->nom, courant->file.total, courant->nb_medecins);
+        printf("  %-6d  %-11d  %-9d  %s\n",
+               courant->id, courant->file.total, courant->nb_medecins, courant->nom);
     }
 }
 

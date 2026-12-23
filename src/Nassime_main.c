@@ -36,9 +36,11 @@ static void afficherPatient(const Reseau *reseau, int id)
     const char *etats[] = {"en attente", "en consultation", "terminé"};
     for (Hopital *h = reseau->tete; h != NULL; h = h->suivant) {
         if (rechercherPatient(h, id, &patient)) {
-            printf("Hôpital %d (%s) | Patient %d | %s | G%d | %02d:%02d | %s\n",
-                   h->id, h->nom, id, patient.nom, patient.gravite,
-                   patient.heure_arrivee / 60, patient.heure_arrivee % 60, etats[patient.etat]);
+            printf("  Patient %d : %s\n", id, patient.nom);
+            printf("  Hôpital %d : %s\n", h->id, h->nom);
+            printf("  Arrivée à %02d:%02d   |   G%d   |   %s\n",
+                   patient.heure_arrivee / 60, patient.heure_arrivee % 60,
+                   patient.gravite, etats[patient.etat]);
             return;
         }
     }
@@ -48,24 +50,20 @@ static void afficherPatient(const Reseau *reseau, int id)
 static void afficherMenu(const Hopital *hopital)
 {
     int heure = hopital->reseau->heure_actuelle;
-    printf("\n=== Hôpital %d : %s | %02d:%02d | En attente : %d ===\n",
-           hopital->id, hopital->nom, heure / 60, heure % 60, hopital->file.total);
-    printf(" 1. Enregistrer un patient\n"
-           " 2. Afficher les files d'attente\n"
-           " 3. Afficher les médecins\n"
-           " 4. Terminer une consultation\n"
-           " 5. Rechercher un patient dans le réseau\n"
-           " 6. Modifier la gravité\n"
-           " 7. Consulter l'historique\n"
-           " 8. Afficher les statistiques\n"
-           " 9. Exporter l'historique en CSV\n"
-           "10. Afficher les hôpitaux\n"
-           "11. Ajouter un hôpital\n"
-           "12. Sélectionner un hôpital\n"
-           "13. Trouver l'autre hôpital le moins chargé\n"
-           "14. Transférer un patient en attente\n"
-           "15. Ajouter un médecin\n"
-           " 0. Quitter\n");
+    printf("\n  %02d:%02d   |   En attente : %d   |   Hôpital %d : %s\n",
+           heure / 60, heure % 60, hopital->file.total, hopital->id, hopital->nom);
+    printf("  --------------------------------------------------------------\n"
+           "  PATIENTS                        HÔPITAUX\n"
+           "   1. Enregistrer un patient      10. Liste des hôpitaux\n"
+           "   2. File d'attente              11. Ajouter un hôpital\n"
+           "   5. Rechercher dans le réseau   12. Changer d'hôpital\n"
+           "   6. Modifier la gravité         13. Autre hôpital le moins chargé\n"
+           "  14. Transférer un patient en attente\n"
+           "\n"
+           "  MÉDECINS                        BILAN\n"
+           "   3. Liste des médecins           7. Historique\n"
+           "   4. Terminer une consultation    8. Statistiques\n"
+           "  15. Ajouter un médecin           9. Exporter en CSV\n\n");
 }
 
 static void gererMenu(Reseau *reseau)
@@ -76,9 +74,10 @@ static void gererMenu(Reseau *reseau)
 
     while (1) {
         afficherMenu(hopital);
-        if (!lireEntier("Choix", 0, 15, &choix) || choix == 0)
+        if (!lireEntier("  Choix (0 pour quitter)", 0, 15, &choix) || choix == 0)
             return;
 
+        printf("\n");
         switch (choix) {
         case 1: {
             SaisiePatient saisie;
@@ -145,6 +144,7 @@ static void gererMenu(Reseau *reseau)
             afficherHopitaux(reseau);
             break;
         case 11:
+            printf("Nouvel hôpital\n");
             if (saisirHopital(reseau) == -1)
                 return;
             break;
@@ -163,8 +163,8 @@ static void gererMenu(Reseau *reseau)
             if (minimum == NULL)
                 printf("Aucun autre hôpital.\n");
             else
-                printf("Hôpital %d : %s | En attente : %d\n",
-                       minimum->id, minimum->nom, minimum->file.total);
+                printf("  Autre hôpital le moins chargé : %s (ID %d)\n  En attente : %d\n",
+                       minimum->nom, minimum->id, minimum->file.total);
             break;
         }
         case 14: {
@@ -204,6 +204,7 @@ int main(void)
     if (!lireEntier("Nombre d'hôpitaux", 1, INT_MAX, &nombre))
         return 0;
     for (int i = 0; i < nombre; i++) {
+        printf("\nHôpital %d sur %d\n", i + 1, nombre);
         if (saisirHopital(&reseau) != 1) {
             detruireReseau(&reseau);
             return 0;

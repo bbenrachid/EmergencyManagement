@@ -22,21 +22,21 @@ static void afficherHeure(int minutes)
 void afficherHistorique(const Consultation *historique)
 {
     if (historique == NULL) {
-        printf("Aucune consultation terminée.\n");
+        printf("  Aucune consultation terminée.\n");
         return;
     }
 
-    printf("Historique des consultations (plus récente d'abord) :\n");
+    printf("  HISTORIQUE  |  Consultations les plus récentes en premier\n");
+    printf("  Arrivée   Début   Fin     Médecin   Gravité   ID       Patient\n");
 
     for (const Consultation *c = historique; c != NULL; c = c->suivant) {
-        printf("  Patient %d (%s) | Médecin %d | G%d | arrivée ",
-               c->patient_id, c->nom, c->medecin_id, c->gravite);
+        printf("  ");
         afficherHeure(c->arrivee);
-        printf(" | début ");
+        printf("     ");
         afficherHeure(c->debut);
-        printf(" | fin ");
+        printf("   ");
         afficherHeure(c->fin);
-        printf("\n");
+        printf("   %-8d  G%d        %-7d  %s\n", c->medecin_id, c->gravite, c->patient_id, c->nom);
     }
 }
 
@@ -84,21 +84,21 @@ Statistiques calculerStatistiques(const Hopital *hopital)
 
 void afficherStatistiques(const Statistiques *stats)
 {
-    printf("Patients : %d en attente, %d en consultation, %d terminés\n",
-           stats->par_etat[EN_ATTENTE], stats->par_etat[EN_CONSULTATION], stats->par_etat[TERMINE]);
-
-    printf("Consultations terminées par médecin :\n");
+    printf("  STATISTIQUES   |   En attente : %d   |   En consultation : %d\n",
+           stats->par_etat[EN_ATTENTE], stats->par_etat[EN_CONSULTATION]);
+    printf("  Consultations terminées : %d\n", stats->par_etat[TERMINE]);
     for (int i = 0; i < stats->nb_medecins; i++) {
-        printf("  Médecin %d : %d\n", i + 1, stats->par_medecin[i]);
+        printf("    Médecin %d : %d", i + 1, stats->par_medecin[i]);
+        if ((i + 1) % 3 == 0 || i + 1 == stats->nb_medecins)
+            printf("\n");
     }
 
-    printf("Consultations terminées par gravité :\n");
     for (int g = 0; g < NB_GRAVITES; g++)
-        printf("  G%d : %d\n", g + 1, stats->par_gravite[g]);
+        printf("    G%d : %d", g + 1, stats->par_gravite[g]);
 
-    printf("Attente : min %d min, moyenne %.1f min, max %d min\n",
+    printf("\n  Attente : minimum %d min, moyenne %.1f min, maximum %d min\n",
            stats->attente_min, stats->attente_moyenne, stats->attente_max);
-    printf("Durée moyenne de consultation : %.1f min\n", stats->duree_moyenne);
+    printf("  Durée moyenne de consultation : %.1f min\n", stats->duree_moyenne);
 }
 
 int exporterCSV(const Consultation *historique, const char *chemin)

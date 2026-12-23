@@ -58,18 +58,17 @@ void afficherMedecins(const Hopital *hopital)
     if (hopital == NULL) {
         return;
     }
+    printf("  ID   État           Consultations terminées   Médecin\n");
     for (int i = 0; i < hopital->nb_medecins; i++) {
         const Medecin *m = &hopital->medecins[i];
-        printf("Médecin %d | %s | ", m->id, m->nom);
         if (m->patient_actuel == NULL) {
-            printf("disponible");
+            printf("  %-3d  Disponible     %-23d   %s\n", m->id, m->nb_consultations, m->nom);
         } else {
             int debut = m->debut_consultation;
-            printf("occupé | patient %d (%s) | début %02d:%02d",
-                   m->patient_actuel->id, m->patient_actuel->nom,
-                   debut / 60, debut % 60);
+            printf("  %-3d  Occupé         %-23d   %s\n", m->id, m->nb_consultations, m->nom);
+            printf("       Depuis %02d:%02d avec le patient %d : %s\n",
+                   debut / 60, debut % 60, m->patient_actuel->id, m->patient_actuel->nom);
         }
-        printf(" | consultations terminées : %d\n", m->nb_consultations);
     }
 }
 
